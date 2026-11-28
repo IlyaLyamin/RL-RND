@@ -42,7 +42,7 @@ from pathlib import Path
 import torch
 
 from report import build_report
-from train import train
+from Ilya_Lyamin.time_measurements.train_PPO import train
 
 ROOT = Path(__file__).resolve().parent
 
