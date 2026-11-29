@@ -33,320 +33,320 @@
 
 ### MiniGrid-Empty-5x5-v0
 
-![MiniGrid-Empty-5x5-v0](maps/MiniGrid-Empty-5x5-v0.png)
+![MiniGrid-Empty-5x5-v0](images/map_MiniGrid-Empty-5x5-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Empty-5x5-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-5x5-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Empty-5x5-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Empty-5x5-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Empty-5x5-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Empty-5x5-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-Empty-16x16-v0
 
-![MiniGrid-Empty-16x16-v0](maps/MiniGrid-Empty-16x16-v0.png)
+![MiniGrid-Empty-16x16-v0](images/map_MiniGrid-Empty-16x16-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Empty-16x16-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-16x16-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Empty-16x16-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Empty-16x16-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Empty-16x16-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Empty-16x16-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-Empty-Random-6x6-v0
 
-![MiniGrid-Empty-Random-6x6-v0](maps/MiniGrid-Empty-Random-6x6-v0.png)
+![MiniGrid-Empty-Random-6x6-v0](images/map_MiniGrid-Empty-Random-6x6-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Empty-Random-6x6-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-Random-6x6-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Empty-Random-6x6-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Empty-Random-6x6-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Empty-Random-6x6-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Empty-Random-6x6-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-FourRooms-v0
 
-![MiniGrid-FourRooms-v0](maps/MiniGrid-FourRooms-v0.png)
+![MiniGrid-FourRooms-v0](images/map_MiniGrid-FourRooms-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-FourRooms-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-FourRooms-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-FourRooms-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-FourRooms-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-FourRooms-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-FourRooms-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-MultiRoom-N2-S4-v0
 
-![MiniGrid-MultiRoom-N2-S4-v0](maps/MiniGrid-MultiRoom-N2-S4-v0.png)
+![MiniGrid-MultiRoom-N2-S4-v0](images/map_MiniGrid-MultiRoom-N2-S4-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-MultiRoom-N2-S4-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MultiRoom-N2-S4-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-MultiRoom-N2-S4-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-MultiRoom-N2-S4-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-MultiRoom-N2-S4-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-MultiRoom-N2-S4-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-MultiRoom-N6-v0
 
-![MiniGrid-MultiRoom-N6-v0](maps/MiniGrid-MultiRoom-N6-v0.png)
+![MiniGrid-MultiRoom-N6-v0](images/map_MiniGrid-MultiRoom-N6-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-MultiRoom-N6-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MultiRoom-N6-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-MultiRoom-N6-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-MultiRoom-N6-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-MultiRoom-N6-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-MultiRoom-N6-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-SimpleCrossingS9N3-v0
 
-![MiniGrid-SimpleCrossingS9N3-v0](maps/MiniGrid-SimpleCrossingS9N3-v0.png)
+![MiniGrid-SimpleCrossingS9N3-v0](images/map_MiniGrid-SimpleCrossingS9N3-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-SimpleCrossingS9N3-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-SimpleCrossingS9N3-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-SimpleCrossingS9N3-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-SimpleCrossingS9N3-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-SimpleCrossingS9N3-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-SimpleCrossingS9N3-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-LavaGapS7-v0
 
-![MiniGrid-LavaGapS7-v0](maps/MiniGrid-LavaGapS7-v0.png)
+![MiniGrid-LavaGapS7-v0](images/map_MiniGrid-LavaGapS7-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-LavaGapS7-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-LavaGapS7-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-LavaGapS7-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-LavaGapS7-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-LavaGapS7-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-LavaGapS7-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-LavaCrossingS9N3-v0
 
-![MiniGrid-LavaCrossingS9N3-v0](maps/MiniGrid-LavaCrossingS9N3-v0.png)
+![MiniGrid-LavaCrossingS9N3-v0](images/map_MiniGrid-LavaCrossingS9N3-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-LavaCrossingS9N3-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-LavaCrossingS9N3-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-LavaCrossingS9N3-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-LavaCrossingS9N3-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-LavaCrossingS9N3-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-LavaCrossingS9N3-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-DistShift1-v0
 
-![MiniGrid-DistShift1-v0](maps/MiniGrid-DistShift1-v0.png)
+![MiniGrid-DistShift1-v0](images/map_MiniGrid-DistShift1-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-DistShift1-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DistShift1-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-DistShift1-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-DistShift1-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-DistShift1-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-DistShift1-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-Dynamic-Obstacles-6x6-v0
 
-![MiniGrid-Dynamic-Obstacles-6x6-v0](maps/MiniGrid-Dynamic-Obstacles-6x6-v0.png)
+![MiniGrid-Dynamic-Obstacles-6x6-v0](images/map_MiniGrid-Dynamic-Obstacles-6x6-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-6x6-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-6x6-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-6x6-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-6x6-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-6x6-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-6x6-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-Dynamic-Obstacles-16x16-v0
 
-![MiniGrid-Dynamic-Obstacles-16x16-v0](maps/MiniGrid-Dynamic-Obstacles-16x16-v0.png)
+![MiniGrid-Dynamic-Obstacles-16x16-v0](images/map_MiniGrid-Dynamic-Obstacles-16x16-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-16x16-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-16x16-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-16x16-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-16x16-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Dynamic-Obstacles-16x16-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-16x16-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-DoorKey-5x5-v0
 
-![MiniGrid-DoorKey-5x5-v0](maps/MiniGrid-DoorKey-5x5-v0.png)
+![MiniGrid-DoorKey-5x5-v0](images/map_MiniGrid-DoorKey-5x5-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-DoorKey-5x5-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DoorKey-5x5-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-DoorKey-5x5-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-DoorKey-5x5-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-DoorKey-5x5-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-DoorKey-5x5-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-DoorKey-16x16-v0
 
-![MiniGrid-DoorKey-16x16-v0](maps/MiniGrid-DoorKey-16x16-v0.png)
+![MiniGrid-DoorKey-16x16-v0](images/map_MiniGrid-DoorKey-16x16-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-DoorKey-16x16-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DoorKey-16x16-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-DoorKey-16x16-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-DoorKey-16x16-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-DoorKey-16x16-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-DoorKey-16x16-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-Unlock-v0
 
-![MiniGrid-Unlock-v0](maps/MiniGrid-Unlock-v0.png)
+![MiniGrid-Unlock-v0](images/map_MiniGrid-Unlock-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-Unlock-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Unlock-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-Unlock-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-Unlock-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-Unlock-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-Unlock-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-KeyCorridorS3R3-v0
 
-![MiniGrid-KeyCorridorS3R3-v0](maps/MiniGrid-KeyCorridorS3R3-v0.png)
+![MiniGrid-KeyCorridorS3R3-v0](images/map_MiniGrid-KeyCorridorS3R3-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-KeyCorridorS3R3-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-KeyCorridorS3R3-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-KeyCorridorS3R3-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-KeyCorridorS3R3-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-KeyCorridorS3R3-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-KeyCorridorS3R3-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-BlockedUnlockPickup-v0
 
-![MiniGrid-BlockedUnlockPickup-v0](maps/MiniGrid-BlockedUnlockPickup-v0.png)
+![MiniGrid-BlockedUnlockPickup-v0](images/map_MiniGrid-BlockedUnlockPickup-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-BlockedUnlockPickup-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-BlockedUnlockPickup-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-BlockedUnlockPickup-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-BlockedUnlockPickup-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-BlockedUnlockPickup-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-BlockedUnlockPickup-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-ObstructedMaze-1Dlh-v0
 
-![MiniGrid-ObstructedMaze-1Dlh-v0](maps/MiniGrid-ObstructedMaze-1Dlh-v0.png)
+![MiniGrid-ObstructedMaze-1Dlh-v0](images/map_MiniGrid-ObstructedMaze-1Dlh-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-ObstructedMaze-1Dlh-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-ObstructedMaze-1Dlh-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-ObstructedMaze-1Dlh-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-ObstructedMaze-1Dlh-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-ObstructedMaze-1Dlh-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-ObstructedMaze-1Dlh-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-RedBlueDoors-6x6-v0
 
-![MiniGrid-RedBlueDoors-6x6-v0](maps/MiniGrid-RedBlueDoors-6x6-v0.png)
+![MiniGrid-RedBlueDoors-6x6-v0](images/map_MiniGrid-RedBlueDoors-6x6-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-RedBlueDoors-6x6-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-RedBlueDoors-6x6-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-RedBlueDoors-6x6-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-RedBlueDoors-6x6-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-RedBlueDoors-6x6-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-RedBlueDoors-6x6-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.
 
 ### MiniGrid-MemoryS7-v0
 
-![MiniGrid-MemoryS7-v0](maps/MiniGrid-MemoryS7-v0.png)
+![MiniGrid-MemoryS7-v0](images/map_MiniGrid-MemoryS7-v0.png)
 
-![Награда по эпизодам, без сглаживания.](desktop_cpu_ver0/MiniGrid-MemoryS7-v0/reward.png)
+![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MemoryS7-v0_reward.png)
 
 Награда по эпизодам, без сглаживания.
 
-![Длина эпизода в действиях.](desktop_cpu_ver0/MiniGrid-MemoryS7-v0/steps.png)
+![Длина эпизода в действиях.](images/desktop_ver0_MiniGrid-MemoryS7-v0_steps.png)
 
 Длина эпизода в действиях.
 
-![Скорость обучения, кадров среды в секунду.](desktop_cpu_ver0/MiniGrid-MemoryS7-v0/fps.png)
+![Скорость обучения, кадров среды в секунду.](images/desktop_ver0_MiniGrid-MemoryS7-v0_fps.png)
 
 Скорость обучения, кадров среды в секунду.

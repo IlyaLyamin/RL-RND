@@ -1,6 +1,8 @@
 """Сборка md-отчёта: снимок карты, затем награда, длина эпизода и fps"""
 
 SUMMARY_NAME = "summary.json"
+# Все картинки отчётов лежат в одной папке.
+IMAGES_DIR = "images"
 DEVICES = ("cpu", "cuda")
 COLORS = {"cpu": "#1f77b4", "cuda": "#d62728"}
 CHARTS = (
@@ -11,7 +13,6 @@ CHARTS = (
 
 import json
 import re
-import shutil
 from pathlib import Path
 
 import matplotlib
@@ -104,22 +105,14 @@ def _charts(root: Path, machine: str, ver: int, map_name: str) -> list[str]:
     lines: list[str] = []
     for filename, stem, xlabel, ylabel, caption in CHARTS:
         series = []
-        map_dirs: list[Path] = []
         for device in DEVICES:
             map_dir = root / f"{machine}_{device}_ver{ver}" / map_name
             xs, ys = _read_xy(map_dir / filename)
             series.append((device, xs, ys))
-            if map_dir.is_dir():
-                map_dirs.append(map_dir)
-        if not map_dirs or not any(xs for _, xs, _ in series):
-            lines.extend([f"{caption} Нет данных.", ""])
-            continue
-        image = map_dirs[0] / f"{stem}.png"
+        image = root / IMAGES_DIR / f"{machine}_ver{ver}_{map_name}_{stem}.png"
         if not _save_chart(image, series, xlabel, ylabel):
             lines.extend([f"{caption} Нет данных.", ""])
             continue
-        for map_dir in map_dirs[1:]:
-            shutil.copyfile(image, map_dir / image.name)
         lines.extend([f"![{caption}]({image.relative_to(root).as_posix()})", "", caption, ""])
     return lines
 
@@ -180,7 +173,7 @@ def build_report(root: Path, machine: str, ver: int | None = None) -> Path:
     lines.extend(["## Карты", ""])
     for map_name in map_names:
         lines.extend([f"### {map_name}", ""])
-        photo = root / "maps" / f"{map_name}.png"
+        photo = root / IMAGES_DIR / f"map_{map_name}.png"
         if photo.exists():
             lines.extend([f"![{map_name}]({photo.relative_to(root).as_posix()})", ""])
         else:
