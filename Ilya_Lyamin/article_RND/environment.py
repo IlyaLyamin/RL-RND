@@ -68,6 +68,9 @@ class Environment:
             ImgObsWrapper(gym.make(self.map_name, max_steps=self.max_episode_steps))
             for _ in range(self.n_envs)
         ]
+        # У пространства действий свой генератор, его reset(seed=...) не задаёт
+        for i, env in enumerate(self._envs):
+            env.action_space.seed(self.seed + i)
         self.obs_shape: tuple[int, int, int] = self._envs[0].observation_space.shape
         self.n_actions: int = int(self._envs[0].action_space.n)
 
