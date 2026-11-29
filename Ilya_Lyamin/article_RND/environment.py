@@ -1,0 +1,130 @@
+"""Набор параллельных сред MiniGrid для сбора опыта агентом.
+
+Опыт собирается сразу в нескольких копиях среды.
+Класс Environment создаёт n_envs копий одной карты, подаёт им действия
+одним вызовом step и сам перезапускает среду, в которой закончился эпизод.
+"""
+
+import gymnasium as gym
+import minigrid
+import numpy as np
+from minigrid.wrappers import ImgObsWrapper
+
+
+def _require_map_name(map_name: object) -> str:
+    """Проверяет, что передано полное имя зарегистрированной карты."""
+    if type(map_name) is not str or map_name == "":
+        raise TypeError("map_name должен быть непустой строкой с полным id карты")
+    _ = minigrid.__version__  # импорт minigrid регистрирует карты в gymnasium
+    try:
+        gym.spec(map_name)
+    except gym.error.Error as exc:
+        raise ValueError(f"неизвестная карта {map_name!r}") from exc
+    return map_name
+
+
+def _require_positive_int(name: str, value: object) -> int:
+    """Проверяет, что значение — целое число больше нуля."""
+    if type(value) is not int or value < 1:
+        raise TypeError(f"{name} должен быть целым числом >= 1")
+    return value
+
+
+def _require_seed(seed: object) -> int:
+    """Проверяет зерно генератора. Ноль допустим."""
+    if type(seed) is not int or seed < 0:
+        raise TypeError("seed должен быть целым числом >= 0")
+    return seed
+
+
+def _require_actions(actions: object, n_envs: int, n_actions: int) -> np.ndarray:
+    """Проверяет, что передано по одному допустимому действию на каждую среду."""
+    actions = np.asarray(actions)
+    if actions.shape != (n_envs,):
+        raise ValueError(f"actions должен иметь форму ({n_envs},), получено {actions.shape}")
+    if not np.issubdtype(actions.dtype, np.integer):
+        raise TypeError("actions должен содержать целые числа")
+    if actions.min() < 0 or actions.max() >= n_actions:
+        raise ValueError(f"действия должны быть в диапазоне [0, {n_actions - 1}]")
+    return actions
+
+
+class Environment:
+    """n_envs копий одной карты MiniGrid с общим интерфейсом reset/step."""
+
+    def __init__(self, map_name: str, n_envs: int, max_episode_steps: int, seed: int) -> None:
+        """
+        :param map_name: полный id карты, например ``MiniGrid-DoorKey-5x5-v0``
+        :param n_envs: число параллельных копий среды
+        :param max_episode_steps: лимит шагов в одном эпизоде
+        :param seed: зерно; копия с номером i получает зерно seed + i
+        """
+        self.map_name = _require_map_name(map_name)
+        self.n_envs = _require_positive_int("n_envs", n_envs)
+        self.max_episode_steps = _require_positive_int("max_episode_steps", max_episode_steps)
+        self.seed = _require_seed(seed)
+
+        self._envs = [
+            ImgObsWrapper(gym.make(self.map_name, max_steps=self.max_episode_steps))
+            for _ in range(self.n_envs)
+        ]
+        self.obs_shape: tuple[int, int, int] = self._envs[0].observation_space.shape
+        self.n_actions: int = int(self._envs[0].action_space.n)
+
+        self._episode_rewards = np.zeros(self.n_envs, dtype=np.float32)
+        self._episode_lengths = np.zeros(self.n_envs, dtype=np.int64)
+
+    def reset(self) -> np.ndarray:
+        """Запускает первый эпизод во всех копиях.
+
+        :return: наблюдения формы (n_envs, H, W, C)
+        """
+        obs = [env.reset(seed=self.seed + i)[0] for i, env in enumerate(self._envs)]
+        self._episode_rewards[:] = 0
+        self._episode_lengths[:] = 0
+        return np.stack(obs)
+
+    def step(
+        self, actions: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[tuple[float, int]]]:
+        """Делает по одному шагу в каждой копии.
+
+        Если эпизод в копии закончился, она сразу перезапускается,
+        и вместо последнего наблюдения возвращается первое наблюдение нового эпизода.
+
+        :param actions: по одному действию на каждую копию, форма (n_envs,)
+        :return: наблюдения (n_envs, H, W, C), внешние награды (n_envs,),
+            флаги конца эпизода (n_envs,) и список (награда, длина)
+            для эпизодов, закончившихся на этом шаге
+        """
+        actions = _require_actions(actions, self.n_envs, self.n_actions)
+
+        all_obs = []
+        rewards = np.zeros(self.n_envs, dtype=np.float32)
+        dones = np.zeros(self.n_envs, dtype=bool)
+        finished: list[tuple[float, int]] = []
+
+        for i, env in enumerate(self._envs):
+            obs, reward, terminated, truncated, _ = env.step(int(actions[i]))
+            rewards[i] = reward
+            dones[i] = terminated or truncated
+            self._episode_rewards[i] += reward
+            self._episode_lengths[i] += 1
+
+            if dones[i]:
+                finished.append((float(self._episode_rewards[i]), int(self._episode_lengths[i])))
+                self._episode_rewards[i] = 0
+                self._episode_lengths[i] = 0
+                obs, _ = env.reset()
+            all_obs.append(obs)
+
+        return np.stack(all_obs), rewards, dones, finished
+
+    def sample_actions(self) -> np.ndarray:
+        """Случайные действия для всех копий: нужны для начальной нормализации наблюдений RND."""
+        return np.array([env.action_space.sample() for env in self._envs])
+
+    def close(self) -> None:
+        """Закрывает все копии среды."""
+        for env in self._envs:
+            env.close()
