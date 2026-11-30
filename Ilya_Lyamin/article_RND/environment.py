@@ -57,7 +57,9 @@ class Environment:
         :param map_name: полный id карты, например ``MiniGrid-DoorKey-5x5-v0``
         :param n_envs: число параллельных копий среды
         :param max_episode_steps: лимит шагов в одном эпизоде
-        :param seed: зерно; копия с номером i получает зерно seed + i
+        :param seed: зерно карты; каждый reset всех копий идёт с этим зерном, поэтому
+            все копии во всех эпизодах - одна и та же карта; пространство действий копии i
+            получает зерно seed + i
         """
         self.map_name = _require_map_name(map_name)
         self.n_envs = _require_positive_int("n_envs", n_envs)
@@ -82,7 +84,7 @@ class Environment:
 
         :return: наблюдения формы (n_envs, H, W, C)
         """
-        obs = [env.reset(seed=self.seed + i)[0] for i, env in enumerate(self._envs)]
+        obs = [env.reset(seed=self.seed)[0] for env in self._envs]
         self._episode_rewards[:] = 0
         self._episode_lengths[:] = 0
         return np.stack(obs)
@@ -118,7 +120,8 @@ class Environment:
                 finished.append((float(self._episode_rewards[i]), int(self._episode_lengths[i])))
                 self._episode_rewards[i] = 0
                 self._episode_lengths[i] = 0
-                obs, _ = env.reset()
+                # Тот же сид, чтобы новый эпизод шёл на той же карте
+                obs, _ = env.reset(seed=self.seed)
             all_obs.append(obs)
 
         return np.stack(all_obs), rewards, dones, finished
