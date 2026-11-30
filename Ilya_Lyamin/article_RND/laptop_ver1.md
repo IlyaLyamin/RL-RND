@@ -14,7 +14,7 @@
 
 ### MiniGrid-MultiRoom-N4-S5-v1
 
-Снимок карты не найден.
+![MiniGrid-MultiRoom-N4-S5-v1](../images/map_MiniGrid-MultiRoom-N4-S5-v1.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver1_MiniGrid-MultiRoom-N4-S5-v1_reward.png)
 

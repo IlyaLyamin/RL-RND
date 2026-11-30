@@ -14,7 +14,7 @@
 
 ### MiniGrid-MultiRoom-N4-S5-v1
 
-![MiniGrid-MultiRoom-N4-S5-v1](images/map_MiniGrid-MultiRoom-N4-S5-v1.png)
+![MiniGrid-MultiRoom-N4-S5-v1](../images/map_MiniGrid-MultiRoom-N4-S5-v1.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-MultiRoom-N4-S5-v1_reward.png)
 

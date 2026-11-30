@@ -21,7 +21,7 @@
 
 ### MiniGrid-Empty-16x16-v0
 
-Снимок карты не найден.
+![MiniGrid-Empty-16x16-v0](../images/map_MiniGrid-Empty-16x16-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-Empty-16x16-v0_reward.png)
 
@@ -37,7 +37,7 @@
 
 ### MiniGrid-FourRooms-v0
 
-Снимок карты не найден.
+![MiniGrid-FourRooms-v0](../images/map_MiniGrid-FourRooms-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-FourRooms-v0_reward.png)
 
@@ -53,7 +53,7 @@
 
 ### MiniGrid-MultiRoom-N6-v0
 
-Снимок карты не найден.
+![MiniGrid-MultiRoom-N6-v0](../images/map_MiniGrid-MultiRoom-N6-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-MultiRoom-N6-v0_reward.png)
 
@@ -69,7 +69,7 @@
 
 ### MiniGrid-SimpleCrossingS9N3-v0
 
-Снимок карты не найден.
+![MiniGrid-SimpleCrossingS9N3-v0](../images/map_MiniGrid-SimpleCrossingS9N3-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-SimpleCrossingS9N3-v0_reward.png)
 
@@ -85,7 +85,7 @@
 
 ### MiniGrid-LavaGapS7-v0
 
-Снимок карты не найден.
+![MiniGrid-LavaGapS7-v0](../images/map_MiniGrid-LavaGapS7-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-LavaGapS7-v0_reward.png)
 
@@ -101,7 +101,7 @@
 
 ### MiniGrid-LavaCrossingS9N3-v0
 
-Снимок карты не найден.
+![MiniGrid-LavaCrossingS9N3-v0](../images/map_MiniGrid-LavaCrossingS9N3-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-LavaCrossingS9N3-v0_reward.png)
 
@@ -117,7 +117,7 @@
 
 ### MiniGrid-DoorKey-16x16-v0
 
-Снимок карты не найден.
+![MiniGrid-DoorKey-16x16-v0](../images/map_MiniGrid-DoorKey-16x16-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-DoorKey-16x16-v0_reward.png)
 
@@ -133,7 +133,7 @@
 
 ### MiniGrid-MemoryS7-v0
 
-Снимок карты не найден.
+![MiniGrid-MemoryS7-v0](../images/map_MiniGrid-MemoryS7-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/laptop_ver0_MiniGrid-MemoryS7-v0_reward.png)
 
