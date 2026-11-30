@@ -10,23 +10,28 @@
 
 Перед обучением статистики нормализации наблюдений набираются
 по шагам случайного агента
+
+Алгоритм выбирается в changable_params["algorithm"]: "PPO_RND" - PPO + RND,
+любое другое значение (в collect_rnd - "PPO") - тот же PPO на той же сети, но RND выключен полностью:
+нет target и predictor, нет r_int, шагов случайного агента и лосса V_int, A = A_ext
 """
 
 import logging
+import re
+import time
+from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.distributions import Categorical
 
 from actor_critic import ActorCritic
-from environment import Environment, _require_positive_int, _require_seed
-from memory import Memory, _require_device
+from environment import Environment, _require_map_name, _require_seed
+from memory import Memory
 from rnd_networks import PredictorNetwork, TargetNetwork
 
 # Константы Значения из таблиц 2-5 статьи и кода авторов
-# Число параллельных копий среды
-N_ENVS = 128
+N_ENVS = 4
 # Длина rollout в каждой копии среды
 N_STEPS = 128
 # Число эпох оптимизации на одном rollout
@@ -66,6 +71,11 @@ OBS_EPS = 1e-8
 RMS_EPS = 1e-4
 # Каждое N-е обновление пишется в консоль
 LOG_EVERY_UPDATES = 10
+# Каждый N-й завершённый эпизод пишется в консоль
+LOG_EVERY_EPISODES = 100
+
+# Папка запуска: ver<номер>/<алгоритм>
+RUN_VER_NAME = re.compile(r"^ver(\d+)$")
 
 logger = logging.getLogger("train_rnd")
 if not logger.handlers:
@@ -76,13 +86,29 @@ if not logger.handlers:
 logger.propagate = False
 
 
+# Проверки аргументов train
+def _require_run_dir(run_dir: object) -> str:
+    """Проверяет папку запуска: .../ver<номер>/<алгоритм>"""
+    if type(run_dir) is not str or run_dir == "":
+        raise TypeError("run_dir должен быть непустой строкой")
+    if RUN_VER_NAME.fullmatch(Path(run_dir).parent.name) is None:
+        raise ValueError("папка запуска должна иметь вид .../ver<номер>/<алгоритм>")
+    return run_dir
+
+
+def recent_goals(goal_hits: list[bool], success_window: int) -> tuple[int, int]:
+    """Сколько эпизодов из последних success_window закончились целью, и сколько их было"""
+    tail = goal_hits[-success_window:]
+    return sum(tail), len(tail)
+
+
 # Нормализация
 class RunningMeanStd:
     """Скользящие среднее и дисперсия для входа predict и target сети"""
 
-    def __init__(self, shape: tuple[int, ...], device: torch.device) -> None:
-        self.mean = torch.zeros(shape, device=device)
-        self.var = torch.ones(shape, device=device)
+    def __init__(self, shape: tuple[int, ...]) -> None:
+        self.mean = torch.zeros(shape)
+        self.var = torch.ones(shape)
         self.count = RMS_EPS
 
     def update(self, x: torch.Tensor) -> None:
@@ -123,14 +149,14 @@ def normalize_obs(obs: torch.Tensor, obs_rms: RunningMeanStd) -> torch.Tensor:
     return x.clamp(-OBS_CLIP, OBS_CLIP)
 
 
-def init_obs_rms(env: Environment, obs_rms: RunningMeanStd, device: torch.device) -> None:
+def init_obs_rms(env: Environment, obs_rms: RunningMeanStd) -> None:
     """Начальные выборочное среднее и выборочная дисперсия наблюдений по шагам случайного агента"""
     collected = [env.reset()]
     for _ in range(RANDOM_AGENT_STEPS):
         obs, _, _, _ = env.step(env.sample_actions())
         collected.append(obs)
         if len(collected) % RANDOM_AGENT_UPDATE_EVERY == 0:
-            batch = torch.as_tensor(np.concatenate(collected), device=device)
+            batch = torch.as_tensor(np.concatenate(collected))
             obs_rms.update(batch)
             collected.clear()
 
@@ -178,26 +204,29 @@ def compute_intrinsic_rewards(
 
 # Сбор опыта
 def collect_rollout(
-    env: Environment, net: ActorCritic, memory: Memory, obs: np.ndarray
-) -> tuple[np.ndarray, list[tuple[float, int]]]:
+    env: Environment, net: ActorCritic, memory: Memory, obs: np.ndarray, timestep: int
+) -> tuple[np.ndarray, list[tuple[float, int, int]]]:
     """Играет текущей политикой N_STEPS шагов во всех копиях и заполняет memory
 
     :param obs: наблюдения, с которых начинается rollout
-    :return: наблюдения после последнего шага и список (награда, длина) законченных эпизодов
+    :param timestep: сколько шагов среды сделано до этого rollout суммарно по всем копиям
+    :return: наблюдения после последнего шага и список (награда, длина, timestep конца) законченных эпизодов
     """
     memory.clear()
-    finished: list[tuple[float, int]] = []
+    finished: list[tuple[float, int, int]] = []
     with torch.no_grad():
         while not memory.is_full():
-            obs_tensor = torch.as_tensor(obs, device=memory.device)
+            obs_tensor = torch.as_tensor(obs)
             action, log_prob, value_int, value_ext = net.act(obs_tensor)
             next_obs, reward_ext, done, episodes = env.step(action.cpu().numpy())
             memory.add(obs, action, log_prob, value_int, value_ext, reward_ext, done, next_obs)
-            finished.extend(episodes)
+            # После этого шага всего сделано timestep + memory.step * n_envs шагов среды
+            step_end = timestep + memory.step * memory.n_envs
+            finished.extend((reward, steps, step_end) for reward, steps in episodes)
             obs = next_obs
 
         # V после последнего шага нужны для бутстрапа в GAE
-        _, last_value_int, last_value_ext = net(torch.as_tensor(obs, device=memory.device))
+        _, last_value_int, last_value_ext = net(torch.as_tensor(obs))
         memory.set_last_values(last_value_int, last_value_ext)
     return obs, finished
 
@@ -242,12 +271,16 @@ def policy_loss(log_probs: torch.Tensor, old_log_probs: torch.Tensor, advantages
 
 
 def value_loss(
-    value_int: torch.Tensor, value_ext: torch.Tensor, returns_int: torch.Tensor, returns_ext: torch.Tensor
+    value_ext: torch.Tensor,
+    returns_ext: torch.Tensor,
+    value_int: torch.Tensor | None = None,
+    returns_int: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Сумма MSE двух value-голов, каждая с множителем 0.5 * VF_COEF"""
-    loss_int = 0.5 * VF_COEF * ((value_int - returns_int) ** 2).mean()
-    loss_ext = 0.5 * VF_COEF * ((value_ext - returns_ext) ** 2).mean()
-    return loss_int + loss_ext
+    """Сумма MSE value-голов, каждая с множителем 0.5 * VF_COEF; без RND только V_ext"""
+    loss = 0.5 * VF_COEF * ((value_ext - returns_ext) ** 2).mean()
+    if value_int is not None:
+        loss = loss + 0.5 * VF_COEF * ((value_int - returns_int) ** 2).mean()
+    return loss
 
 
 def predictor_loss(errors: torch.Tensor) -> torch.Tensor:
@@ -262,37 +295,58 @@ def flatten(x: torch.Tensor) -> torch.Tensor:
     return x.reshape(-1, *x.shape[2:])
 
 
+def flatten_by_env(x: torch.Tensor) -> torch.Tensor:
+    """(n_steps, n_envs, ...) -> (n_envs * n_steps, ...): сначала все шаги копии 0, потом копии 1 и т.д"""
+    return x.transpose(0, 1).reshape(-1, *x.shape[2:])
+
+
 def update(
     net: ActorCritic,
-    target: TargetNetwork,
-    predictor: PredictorNetwork,
+    target: TargetNetwork | None,
+    predictor: PredictorNetwork | None,
     optimizer: torch.optim.Optimizer,
     memory: Memory,
     advantages: torch.Tensor,
-    returns_int: torch.Tensor,
+    returns_int: torch.Tensor | None,
     returns_ext: torch.Tensor,
-    obs_rms: RunningMeanStd,
+    obs_rms: RunningMeanStd | None,
 ) -> dict[str, float]:
     """N_EPOCHS эпох по N_MINIBATCHES минибатчам с общим шагом Adam для PPO и predictor
 
-    Минибатч - это несколько копий среды целиком со всеми шагами rollout,
-    копии берутся по порядку, без перемешивания
+    Если predictor None (алгоритм PPO), predictor не учится и V_int не входит в лосс
+
+    Опыт разворачивается по копиям среды, и минибатч - подряд идущий кусок без перемешивания
+    При нескольких копиях это копии среды целиком со всеми шагами rollout,
+    а при одной копии - подряд идущие шаги rollout
 
     :return: лоссы последнего минибатча, для логов
     """
-    envs_per_batch = memory.n_envs // N_MINIBATCHES
-    params = list(net.parameters()) + list(predictor.parameters())
-    for _ in range(N_EPOCHS):
-        for start in range(0, memory.n_envs, envs_per_batch):
-            envs = slice(start, start + envs_per_batch)
-            obs = flatten(memory.obs[:, envs])
-            next_obs = flatten(memory.next_obs[:, envs])
+    obs_all = flatten_by_env(memory.obs)
+    next_obs_all = flatten_by_env(memory.next_obs)
+    actions_all = flatten_by_env(memory.actions)
+    log_probs_all = flatten_by_env(memory.log_probs)
+    advantages_all = flatten_by_env(advantages)
+    returns_ext_all = flatten_by_env(returns_ext)
+    use_rnd = predictor is not None
+    if use_rnd:
+        returns_int_all = flatten_by_env(returns_int)
 
-            log_probs, entropy, value_int, value_ext = net.evaluate(obs, flatten(memory.actions[:, envs]))
-            pg_loss = policy_loss(log_probs, flatten(memory.log_probs[:, envs]), flatten(advantages[:, envs]))
-            vf_loss = value_loss(value_int, value_ext, flatten(returns_int[:, envs]), flatten(returns_ext[:, envs]))
+    n_samples = memory.n_steps * memory.n_envs
+    batch_size = n_samples // N_MINIBATCHES
+    params = list(net.parameters()) + (list(predictor.parameters()) if use_rnd else [])
+    for _ in range(N_EPOCHS):
+        for start in range(0, n_samples, batch_size):
+            batch = slice(start, start + batch_size)
+
+            log_probs, entropy, value_int, value_ext = net.evaluate(obs_all[batch], actions_all[batch])
+            pg_loss = policy_loss(log_probs, log_probs_all[batch], advantages_all[batch])
             ent_loss = -ENT_COEF * entropy.mean()
-            aux_loss = predictor_loss(rnd_errors(target, predictor, next_obs, obs_rms))
+            if use_rnd:
+                vf_loss = value_loss(value_ext, returns_ext_all[batch], value_int, returns_int_all[batch])
+                aux_loss = predictor_loss(rnd_errors(target, predictor, next_obs_all[batch], obs_rms))
+            else:
+                vf_loss = value_loss(value_ext, returns_ext_all[batch])
+                aux_loss = torch.zeros(())
             loss = pg_loss + ent_loss + vf_loss + aux_loss
 
             optimizer.zero_grad()
@@ -303,8 +357,6 @@ def update(
 
     return {
         "loss": loss.item(),
-        "pg_loss": pg_loss.item(),
-        "vf_loss": vf_loss.item(),
         "entropy": entropy.mean().item(),
         "aux_loss": aux_loss.item(),
     }
@@ -315,71 +367,195 @@ def set_seed(seed: int) -> None:
     """Фиксирует генераторы случайных чисел numpy и PyTorch"""
     np.random.seed(seed)
     torch.manual_seed(seed)
-    # Детерминированные свёртки cuDNN, иначе на cuda результаты могут слегка отличаться
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
+
+
+class EpisodeStats:
+    """Логи эпизодов, лучшая модель и остановка без роста награды"""
+
+    def __init__(self, map_dir: Path, fixed: dict[str, int | float]) -> None:
+        self._map_dir = map_dir
+        self._no_improve_episodes = int(fixed["no_improve_episodes"])
+        self._reward_delta = float(fixed["reward_delta"])
+        self._success_window = int(fixed["success_window"])
+        self._reward_file = (map_dir / "reward.txt").open("w", encoding="utf-8")
+        self._steps_file = (map_dir / "steps_per_ep.txt").open("w", encoding="utf-8")
+        # Награда по шагу среды, на котором закончился эпизод: строка "<timestep> <награда>"
+        self._reward_timesteps_file = (map_dir / "reward_timesteps.txt").open("w", encoding="utf-8")
+        self._best_reward = -float("inf")
+        self._episodes_without_improvement = 0
+        self._episode = 0
+        self._goal_hits: list[bool] = []
+
+    def add(
+        self, reward: float, steps: int, timestep: int, net: ActorCritic, predictor: PredictorNetwork | None
+    ) -> bool:
+        """Записывает законченный эпизод
+
+        :param timestep: шаг среды (суммарно по всем копиям), на котором закончился эпизод
+        :param predictor: None у алгоритма PPO, тогда в best_model.pt только actor_critic
+        :return: False, если пора остановить обучение
+        """
+        self._episode += 1
+        self._reward_file.write(f"{self._episode} {reward:.6f}\n")
+        self._steps_file.write(f"{self._episode} {steps}\n")
+        self._reward_timesteps_file.write(f"{timestep} {reward:.6f}\n")
+        self._reward_file.flush()
+        self._steps_file.flush()
+        self._reward_timesteps_file.flush()
+
+        self._goal_hits.append(reward > 0)
+        if self._episode % LOG_EVERY_EPISODES == 0:
+            logger.info("Эпизод %s завершён, reward %.6f", self._episode, reward)
+
+        if reward > self._best_reward + self._reward_delta:
+            self._best_reward = reward
+            models = {"actor_critic": net.state_dict()}
+            if predictor is not None:
+                models["predictor"] = predictor.state_dict()
+            torch.save(models, self._map_dir / "best_model.pt")
+            self._episodes_without_improvement = 0
+            return True
+
+        self._episodes_without_improvement += 1
+        if self._episodes_without_improvement < self._no_improve_episodes or self._no_improve_episodes == 0:
+            return True
+        logger.info(
+            "Остановка: награда не выросла больше чем на %s за %s эпизодов. Лучшая награда %.6f",
+            self._reward_delta,
+            self._no_improve_episodes,
+            self._best_reward,
+        )
+        return False
+
+    def close(self) -> None:
+        if not self._reward_file.closed:
+            self._reward_file.close()
+        if not self._steps_file.closed:
+            self._steps_file.close()
+        if not self._reward_timesteps_file.closed:
+            self._reward_timesteps_file.close()
+
+    def goal_count(self) -> tuple[int, int]:
+        return recent_goals(self._goal_hits, self._success_window)
+
+
+class IntrinsicRewardWriter:
+    """Пишет среднюю за rollout r_int: сырую в intrinsic_raw.txt, нормированную в intrinsic_norm.txt
+
+    Строки вида "<timestep> <r_int>"
+    """
+
+    def __init__(self, map_dir: Path) -> None:
+        self._raw_file = (map_dir / "intrinsic_raw.txt").open("w", encoding="utf-8")
+        self._norm_file = (map_dir / "intrinsic_norm.txt").open("w", encoding="utf-8")
+
+    def write(self, timestep: int, raw: torch.Tensor, normalized: torch.Tensor) -> None:
+        self._raw_file.write(f"{timestep} {raw.mean().item():.6f}\n")
+        self._norm_file.write(f"{timestep} {normalized.mean().item():.6f}\n")
+        self._raw_file.flush()
+        self._norm_file.flush()
+
+    def close(self) -> None:
+        if not self._raw_file.closed:
+            self._raw_file.close()
+        if not self._norm_file.closed:
+            self._norm_file.close()
 
 
 def train(
-    map_name: str, total_timesteps: int, max_episode_steps: int, seed: int, device: str
-) -> tuple[ActorCritic, PredictorNetwork, list[tuple[float, int]]]:
-    """Обучает PPO + RND на одной карте
+    map_name: str,
+    run_dir: str,
+    fixed_params: dict[str, int | float],
+    changable_params: dict[str, str],
+    seed: int,
+) -> tuple[float, int, int]:
+    """Обучает PPO или PPO + RND на одной карте и пишет логи в ``run_dir/map_name``
 
-    :param map_name: полный id карты, например ``MiniGrid-DoorKey-5x5-v0``
-    :param total_timesteps: бюджет шагов среды суммарно по всем копиям
-    :param max_episode_steps: лимит шагов в одном эпизоде
-    :param seed:
-    :param device: ``cpu`` или ``cuda``
-    :return: обученные ActorCritic и predictor, список (награда, длина) всех эпизодов
+    :param map_name: полный id карты, например ``MiniGrid-Empty-8x8-v0``
+    :param run_dir: папка запуска вида ``.../ver<номер>/<PPO|PPO_RND>``
+    :param fixed_params: лимиты обучения, окно успеха и ``reward_delta``
+    :param changable_params: ``algorithm`` - ``PPO`` или ``PPO_RND``; обучение всегда на CPU
+    :param seed: общий сид для всех карт
+    :return: время до остановки в секундах и число целей среди последних эпизодов окна
     """
-    total_timesteps = _require_positive_int("total_timesteps", total_timesteps)
+    map_name = _require_map_name(map_name)
+    run_dir = _require_run_dir(run_dir)
+    fixed = fixed_params
+    use_rnd = changable_params["algorithm"] == "PPO_RND"
     seed = _require_seed(seed)
-    torch_device = _require_device(device)
     set_seed(seed)
 
-    env = Environment(map_name, N_ENVS, max_episode_steps, seed)
+    map_dir = Path(run_dir) / map_name
+    map_dir.mkdir(parents=True, exist_ok=True)
+    stats = EpisodeStats(map_dir, fixed)
+    intrinsic_writer = IntrinsicRewardWriter(map_dir) if use_rnd else None
+    env: Environment | None = None
     try:
-        net = ActorCritic(env.obs_shape, env.n_actions).to(torch_device)
-        target = TargetNetwork(env.obs_shape).to(torch_device)
-        predictor = PredictorNetwork(env.obs_shape).to(torch_device)
+        env = Environment(map_name, N_ENVS, fixed["max_episode_steps"], seed)
+        net = ActorCritic(env.obs_shape, env.n_actions)
+        target: TargetNetwork | None = None
+        predictor: PredictorNetwork | None = None
+        obs_rms: RunningMeanStd | None = None
+        parameters = list(net.parameters())
+        if use_rnd:
+            target = TargetNetwork(env.obs_shape)
+            predictor = PredictorNetwork(env.obs_shape)
+            parameters += list(predictor.parameters())
+            obs_rms = RunningMeanStd(env.obs_shape)
+            reward_rms = RunningMeanStd(())
+            reward_filter = RewardForwardFilter(GAMMA_INT)
         # Один оптимизатор на policy/value и predictor Target не обучается
-        optimizer = torch.optim.Adam(
-            list(net.parameters()) + list(predictor.parameters()), lr=LEARNING_RATE
-        )
-        memory = Memory(N_STEPS, N_ENVS, env.obs_shape, device)
+        optimizer = torch.optim.Adam(parameters, lr=LEARNING_RATE)
+        memory = Memory(N_STEPS, N_ENVS, env.obs_shape)
 
-        obs_rms = RunningMeanStd(env.obs_shape, torch_device)
-        reward_rms = RunningMeanStd((), torch_device)
-        reward_filter = RewardForwardFilter(GAMMA_INT)
+        started = time.perf_counter()
 
-        logger.info("Начальная нормализация наблюдений: %s шагов случайного агента", RANDOM_AGENT_STEPS)
-        init_obs_rms(env, obs_rms, torch_device)
+        if use_rnd:
+            logger.info("Начальная нормализация наблюдений: %s шагов случайного агента", RANDOM_AGENT_STEPS)
+            init_obs_rms(env, obs_rms)
 
         obs = env.reset()
-        all_episodes: list[tuple[float, int]] = []
-        n_updates = total_timesteps // (N_STEPS * N_ENVS)
+        n_updates = fixed["total_timesteps"] // (N_STEPS * N_ENVS)
+        # Шаги среды считаются только по rollout политики, без шагов случайного агента
+        timesteps = 0
         for update_index in range(1, n_updates + 1):
             # 1. Сбор опыта текущей политикой
-            obs, episodes = collect_rollout(env, net, memory, obs)
-            all_episodes.extend(episodes)
+            obs, episodes = collect_rollout(env, net, memory, obs, timesteps)
+            timesteps += N_STEPS * N_ENVS
 
-            # 2. Внутренние награды по старым статистикам нормализации
-            rewards_int = compute_intrinsic_rewards(target, predictor, memory, obs_rms)
+            # Логи эпизодов и ранняя остановка
+            stop = False
+            for reward, steps, step_end in episodes:
+                if not stats.add(reward, steps, step_end, net, predictor):
+                    stop = True
+                    break
+            if stop:
+                break
 
-            # 3. Статистики нормализации обновляются по obs после rollout
-            obs_rms.update(flatten(memory.obs))
+            if use_rnd:
+                # 2. Внутренние награды по старым статистикам нормализации
+                rewards_int = compute_intrinsic_rewards(target, predictor, memory, obs_rms)
 
-            # 4. Нормализация r_int Внешняя награда не нормализуется
-            memory.set_rewards_int(normalize_intrinsic_rewards(rewards_int, reward_filter, reward_rms))
+                # 3. Статистики нормализации обновляются по obs после rollout
+                obs_rms.update(flatten(memory.obs))
+
+                # 4. Нормализация r_int Внешняя награда не нормализуется
+                memory.set_rewards_int(normalize_intrinsic_rewards(rewards_int, reward_filter, reward_rms))
+                intrinsic_writer.write(timesteps, rewards_int, memory.rewards_int)
 
             # 5. GAE: внутренний поток неэпизодический, внешний обрывается на конце эпизода
-            adv_int, returns_int = compute_gae(
-                memory.rewards_int, memory.values_int, memory.last_value_int, None, GAMMA_INT
-            )
             adv_ext, returns_ext = compute_gae(
                 memory.rewards_ext, memory.values_ext, memory.last_value_ext, memory.dones, GAMMA_EXT
             )
-            advantages = INT_COEF * adv_int + EXT_COEF * adv_ext
+            if use_rnd:
+                adv_int, returns_int = compute_gae(
+                    memory.rewards_int, memory.values_int, memory.last_value_int, None, GAMMA_INT
+                )
+                advantages = INT_COEF * adv_int + EXT_COEF * adv_ext
+            else:
+                # Обычный PPO: только внешнее преимущество, без множителя EXT_COEF
+                returns_int = None
+                advantages = adv_ext
 
             # 6. PPO-эпохи и обучение predictor
             losses = update(
@@ -388,14 +564,21 @@ def train(
             )
 
             if update_index % LOG_EVERY_UPDATES == 0:
-                mean_reward = np.mean([r for r, _ in episodes]) if episodes else float("nan")
+                mean_reward = np.mean([r for r, _, _ in episodes]) if episodes else float("nan")
+                r_int = rewards_int.mean().item() if use_rnd else float("nan")
                 logger.info(
                     "Обновление %s/%s, шагов %s, эпизодов %s, средняя награда %.3f, "
                     "r_int %.4f, loss %.4f, aux %.4f, энтропия %.3f",
-                    update_index, n_updates, update_index * N_STEPS * N_ENVS, len(episodes),
-                    mean_reward, rewards_int.mean().item(), losses["loss"],
+                    update_index, n_updates, timesteps, len(episodes),
+                    mean_reward, r_int, losses["loss"],
                     losses["aux_loss"], losses["entropy"],
                 )
-        return net, predictor, all_episodes
+
+        elapsed = time.perf_counter() - started
+        return elapsed, *stats.goal_count()
     finally:
-        env.close()
+        stats.close()
+        if intrinsic_writer is not None:
+            intrinsic_writer.close()
+        if env is not None:
+            env.close()
