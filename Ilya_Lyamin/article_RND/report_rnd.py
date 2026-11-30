@@ -1,7 +1,7 @@
 """Сборка md-отчёта сравнения PPO и PPO + RND по одной папке запуска runs/ver<номер>
 
 В отчёте: таблица PPO | PPO+RND, для каждой карты фото и графики
-(награда от timestep, длина эпизода, сырая и нормированная r_int),
+(награда от timestep, длина эпизода, сырая и нормированная r_int) и heatmap посещений,
 в конце - summary.json обоих алгоритмов как есть
 Графики сохраняются в runs/ver<номер>/images
 """
@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -100,6 +101,45 @@ def map_charts(ver_dir, map_name, average_episodes):
     return lines
 
 
+def save_heatmap(path, heatmap, walls):
+    """Сохраняет heatmap картинкой без подписей: цвет - доля шагов в клетке, стены серые
+
+    Картинка обрезается по стенам карты, каждая клетка - квадрат 12x12 пикселей
+    """
+    rows = np.where(walls.any(axis=1))[0]
+    cols = np.where(walls.any(axis=0))[0]
+    crop = (slice(rows[0], rows[-1] + 1), slice(cols[0], cols[-1] + 1))
+    heatmap, walls = heatmap[crop], walls[crop]
+
+    colors = plt.get_cmap("viridis")(heatmap / heatmap.max())
+    colors[walls] = (0.5, 0.5, 0.5, 1.0)
+    pixels = np.repeat(np.repeat(colors, 12, axis=0), 12, axis=1)
+    plt.imsave(path, pixels)
+
+
+def map_heatmaps(ver_dir, map_name):
+    """Heatmap посещений обоих алгоритмов: HTML-таблица по 4 картинки в ряд"""
+    lines = ["#### Heatmap посещений", "",
+             "Доля шагов отрезка, которую агенты провели в клетке: жёлтый - чаще, тёмно-синий - реже, "
+             "серый - стены. Шкала у каждой картинки своя.", ""]
+    for a in ALGORITHMS:
+        path = ver_dir / a / map_name / "heatmaps.npz"
+        if not path.exists():
+            continue
+        data = np.load(path)
+        cells = []
+        for i, (heatmap, (start, end)) in enumerate(zip(data["heatmaps"], data["segments"])):
+            name = f"{map_name}_{a}_heatmap_{i}.png"
+            (ver_dir / "images").mkdir(exist_ok=True)
+            save_heatmap(ver_dir / "images" / name, heatmap, data["walls"])
+            cells.append(f'<td align="center"><img src="images/{name}" width="200"><br>шаги {start}–{end}</td>')
+        lines += [f"**{TITLES[a]}**", "", "<table>"]
+        for start in range(0, len(cells), 4):
+            lines.append("<tr>" + "".join(cells[start:start + 4]) + "</tr>")
+        lines += ["</table>", ""]
+    return lines
+
+
 def table_cells(row, map_dir, window):
     """Время, цели, средняя награда последних window эпизодов и число эпизодов"""
     if row is None:
@@ -160,6 +200,7 @@ def build_report(ver_dir, map_photos_dir, average_episodes):
         if photo.exists():
             lines += [f"![{map_name}]({Path(os.path.relpath(photo, ver_dir)).as_posix()})", ""]
         lines += map_charts(ver_dir, map_name, average_episodes)
+        lines += map_heatmaps(ver_dir, map_name)
 
     # summary.json как есть
     lines += ["## summary.json", ""]

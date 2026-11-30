@@ -32,12 +32,17 @@ class Memory:
     """Опыт за один rollout: тензоры формы (n_steps, n_envs, ...), всё на CPU."""
 
     def __init__(
-        self, n_steps: int, n_envs: int, obs_shape: tuple[int, int, int]
+        self,
+        n_steps: int,
+        n_envs: int,
+        obs_shape: tuple[int, int, int],
+        grid_shape: tuple[int, int],
     ) -> None:
         """
         :param n_steps: число шагов rollout в каждой копии среды
         :param n_envs: число копий среды
         :param obs_shape: форма наблюдения (H, W, C)
+        :param grid_shape: размер сетки карты (высота, ширина) для heatmap
         """
         self.n_steps = _require_positive_int("n_steps", n_steps)
         self.n_envs = _require_positive_int("n_envs", n_envs)
@@ -57,6 +62,9 @@ class Memory:
         # V для наблюдения после последнего шага: нужны для бутстрапа в GAE.
         self.last_value_int = torch.zeros(self.n_envs)
         self.last_value_ext = torch.zeros(self.n_envs)
+        # Сколько раз агенты стояли в каждой клетке за текущий отрезок обучения.
+        # clear() её не трогает: отрезок длиннее одного rollout, обнуляет reset_heatmap().
+        self.heatmap = torch.zeros(grid_shape)
 
         self.step = 0
 
@@ -97,6 +105,15 @@ class Memory:
             raise RuntimeError("внутренние награды задаются после заполнения Memory")
         size = (self.n_steps, self.n_envs)
         self.rewards_int = _require_shape("rewards_int", rewards_int, size)
+
+    def add_positions(self, positions: np.ndarray) -> None:
+        """Добавляет в heatmap по 1 в клетку (x, y) каждой копии, форма positions (n_envs, 2)."""
+        for x, y in _require_shape("positions", positions, (self.n_envs, 2)).tolist():
+            self.heatmap[y, x] += 1
+
+    def reset_heatmap(self) -> None:
+        """Обнуляет heatmap перед новым отрезком."""
+        self.heatmap.zero_()
 
     def is_full(self) -> bool:
         """Собран ли уже весь rollout."""

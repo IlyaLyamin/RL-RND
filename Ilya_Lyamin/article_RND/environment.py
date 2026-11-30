@@ -8,6 +8,7 @@
 import gymnasium as gym
 import minigrid
 import numpy as np
+from minigrid.core.world_object import Wall
 from minigrid.wrappers import ImgObsWrapper
 
 
@@ -75,6 +76,8 @@ class Environment:
             env.action_space.seed(self.seed + i)
         self.obs_shape: tuple[int, int, int] = self._envs[0].observation_space.shape
         self.n_actions: int = int(self._envs[0].action_space.n)
+        # Размер сетки карты (высота, ширина) в клетках
+        self.grid_shape: tuple[int, int] = (self._envs[0].unwrapped.height, self._envs[0].unwrapped.width)
 
         self._episode_rewards = np.zeros(self.n_envs, dtype=np.float32)
         self._episode_lengths = np.zeros(self.n_envs, dtype=np.int64)
@@ -88,6 +91,17 @@ class Environment:
         self._episode_rewards[:] = 0
         self._episode_lengths[:] = 0
         return np.stack(obs)
+
+    def agent_positions(self) -> np.ndarray:
+        """Клетки (x, y), где сейчас стоят агенты всех копий, форма (n_envs, 2)."""
+        return np.array([env.unwrapped.agent_pos for env in self._envs], dtype=np.int64)
+
+    def wall_mask(self) -> np.ndarray:
+        """Стены карты: bool (высота, ширина). Карта у всех копий одна, берётся копия 0."""
+        grid = self._envs[0].unwrapped.grid
+        return np.array(
+            [[isinstance(grid.get(x, y), Wall) for x in range(grid.width)] for y in range(grid.height)]
+        )
 
     def step(
         self, actions: np.ndarray

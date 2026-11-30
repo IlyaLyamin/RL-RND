@@ -216,6 +216,8 @@ def collect_rollout(
     finished: list[tuple[float, int, int]] = []
     with torch.no_grad():
         while not memory.is_full():
+            # Клетки агентов в состоянии obs - для heatmap
+            memory.add_positions(env.agent_positions())
             obs_tensor = torch.as_tensor(obs)
             action, log_prob, value_int, value_ext = net.act(obs_tensor)
             next_obs, reward_ext, done, episodes = env.step(action.cpu().numpy())
@@ -439,6 +441,30 @@ class EpisodeStats:
         return recent_goals(self._goal_hits, self._success_window)
 
 
+class HeatmapWriter:
+    """Сохраняет heatmap каждого отрезка обучения в heatmaps.npz
+
+    В файле: heatmaps (n, высота, ширина) - доля шагов отрезка в каждой клетке,
+    segments (n, 2) - шаги начала и конца отрезка, walls (высота, ширина) - стены карты
+    """
+
+    def __init__(self, path: Path, walls: np.ndarray) -> None:
+        self._path = path
+        self._walls = walls
+        self._heatmaps: list[np.ndarray] = []
+        self._segments: list[tuple[int, int]] = []
+
+    def write(self, memory: Memory, start: int, end: int) -> None:
+        """Сохраняет heatmap из memory за шаги start..end и обнуляет её"""
+        counts = memory.heatmap.numpy()
+        if counts.sum() == 0:
+            return
+        self._heatmaps.append(counts / counts.sum())
+        self._segments.append((start, end))
+        memory.reset_heatmap()
+        np.savez(self._path, heatmaps=np.stack(self._heatmaps), segments=np.array(self._segments), walls=self._walls)
+
+
 class IntrinsicRewardWriter:
     """Пишет среднюю за rollout r_int: сырую в intrinsic_raw.txt, нормированную в intrinsic_norm.txt
 
@@ -473,7 +499,8 @@ def train(
 
     :param map_name: полный id карты, например ``MiniGrid-Empty-8x8-v0``
     :param run_dir: папка запуска вида ``.../ver<номер>/<PPO|PPO_RND>``
-    :param fixed_params: лимиты обучения, окно успеха и ``reward_delta``
+    :param fixed_params: лимиты обучения, окно успеха, ``reward_delta`` и ``n_heatmaps`` -
+        сколько heatmap снять за обучение
     :param changable_params: ``algorithm`` - ``PPO`` или ``PPO_RND``; обучение всегда на CPU
     :param seed: общий сид для всех карт
     :return: время до остановки в секундах и число целей среди последних эпизодов окна
@@ -506,7 +533,7 @@ def train(
             reward_filter = RewardForwardFilter(GAMMA_INT)
         # Один оптимизатор на policy/value и predictor Target не обучается
         optimizer = torch.optim.Adam(parameters, lr=LEARNING_RATE)
-        memory = Memory(N_STEPS, N_ENVS, env.obs_shape)
+        memory = Memory(N_STEPS, N_ENVS, env.obs_shape, env.grid_shape)
 
         started = time.perf_counter()
 
@@ -518,10 +545,19 @@ def train(
         n_updates = fixed["total_timesteps"] // (N_STEPS * N_ENVS)
         # Шаги среды считаются только по rollout политики, без шагов случайного агента
         timesteps = 0
+        # heatmap копится по отрезкам: отрезок k кончается на обновлении n_updates * k // n_heatmaps
+        n_heatmaps = fixed["n_heatmaps"]
+        heatmap_ends = {n_updates * k // n_heatmaps for k in range(1, n_heatmaps + 1)}
+        heatmap_writer = HeatmapWriter(map_dir / "heatmaps.npz", env.wall_mask())
+        segment_start = 0
+        memory.reset_heatmap()
         for update_index in range(1, n_updates + 1):
             # 1. Сбор опыта текущей политикой
             obs, episodes = collect_rollout(env, net, memory, obs, timesteps)
             timesteps += N_STEPS * N_ENVS
+            if update_index in heatmap_ends:
+                heatmap_writer.write(memory, segment_start, timesteps)
+                segment_start = timesteps
 
             # Логи эпизодов и ранняя остановка
             stop = False
@@ -530,6 +566,8 @@ def train(
                     stop = True
                     break
             if stop:
+                # Недособранный отрезок тоже сохраняется
+                heatmap_writer.write(memory, segment_start, timesteps)
                 break
 
             if use_rnd:
