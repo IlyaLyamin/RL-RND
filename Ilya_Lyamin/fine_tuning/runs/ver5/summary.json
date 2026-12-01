@@ -1,0 +1,25 @@
+{
+  "weights_path": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-MultiRoom-N6-v0/best_model.pt",
+  "map": "MiniGrid-MultiRoom-N6-v0",
+  "seed": 5,
+  "algorithm": "PPO_RND",
+  "map_seeds": "fixed",
+  "fixed_params": {
+    "max_episode_steps": 768,
+    "total_timesteps": 1000000,
+    "no_improve_episodes": 0,
+    "n_success": 7,
+    "success_window": 10,
+    "reward_delta": 0.02,
+    "n_heatmaps": 8,
+    "high_reward_bound": 0.9,
+    "n_high_reward": 20
+  },
+  "show_every": 20,
+  "seconds": 65.05449200002477,
+  "goals": 10,
+  "counted": 10,
+  "episodes": 121,
+  "found_path": true,
+  "finished": true
+}
