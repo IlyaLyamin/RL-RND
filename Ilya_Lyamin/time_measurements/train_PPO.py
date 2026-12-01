@@ -157,7 +157,7 @@ class EpisodeStats(BaseCallback):
             return True
 
         self._episodes_without_improvement += 1
-        if self._episodes_without_improvement < self._no_improve_episodes:
+        if self._episodes_without_improvement < self._no_improve_episodes or self._no_improve_episodes == 0:
             return True
         logger.info(
             "Остановка: награда не выросла больше чем на %s за %s эпизодов. Лучшая награда %.6f",
@@ -227,6 +227,13 @@ def _require_delta(value: object) -> float:
     return float(value)
 
 
+def _require_no_improve(value: object) -> int:
+    """Проверяет лимит эпизодов без улучшения. Ноль допустим: остановки по нему нет."""
+    if type(value) is not int or value < 0:
+        raise TypeError("fixed_params['no_improve_episodes'] должен быть целым числом >= 0")
+    return value
+
+
 def _require_fixed(fixed_params: object) -> dict[str, int | float]:
     """Проверяет набор параметров, общий для всех карт одного запуска."""
     if type(fixed_params) is not dict:
@@ -236,9 +243,10 @@ def _require_fixed(fixed_params: object) -> dict[str, int | float]:
         _key_error("fixed_params", keys, FIXED_KEYS)
     checked: dict[str, int | float] = {
         key: _require_positive_int("fixed_params", key, fixed_params[key])
-        for key in FIXED_KEYS - {"reward_delta"}
+        for key in FIXED_KEYS - {"reward_delta", "no_improve_episodes"}
     }
     checked["reward_delta"] = _require_delta(fixed_params["reward_delta"])
+    checked["no_improve_episodes"] = _require_no_improve(fixed_params["no_improve_episodes"])
     if checked["n_success"] > checked["success_window"]:
         raise ValueError("n_success не может быть больше success_window")
     return checked

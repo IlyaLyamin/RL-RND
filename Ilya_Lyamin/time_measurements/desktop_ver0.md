@@ -33,7 +33,7 @@
 
 ### MiniGrid-Empty-5x5-v0
 
-![MiniGrid-Empty-5x5-v0](images/map_MiniGrid-Empty-5x5-v0.png)
+![MiniGrid-Empty-5x5-v0](../images/map_MiniGrid-Empty-5x5-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-5x5-v0_reward.png)
 
@@ -49,7 +49,7 @@
 
 ### MiniGrid-Empty-16x16-v0
 
-![MiniGrid-Empty-16x16-v0](images/map_MiniGrid-Empty-16x16-v0.png)
+![MiniGrid-Empty-16x16-v0](../images/map_MiniGrid-Empty-16x16-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-16x16-v0_reward.png)
 
@@ -65,7 +65,7 @@
 
 ### MiniGrid-Empty-Random-6x6-v0
 
-![MiniGrid-Empty-Random-6x6-v0](images/map_MiniGrid-Empty-Random-6x6-v0.png)
+![MiniGrid-Empty-Random-6x6-v0](../images/map_MiniGrid-Empty-Random-6x6-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Empty-Random-6x6-v0_reward.png)
 
@@ -81,7 +81,7 @@
 
 ### MiniGrid-FourRooms-v0
 
-![MiniGrid-FourRooms-v0](images/map_MiniGrid-FourRooms-v0.png)
+![MiniGrid-FourRooms-v0](../images/map_MiniGrid-FourRooms-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-FourRooms-v0_reward.png)
 
@@ -97,7 +97,7 @@
 
 ### MiniGrid-MultiRoom-N2-S4-v0
 
-![MiniGrid-MultiRoom-N2-S4-v0](images/map_MiniGrid-MultiRoom-N2-S4-v0.png)
+![MiniGrid-MultiRoom-N2-S4-v0](../images/map_MiniGrid-MultiRoom-N2-S4-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MultiRoom-N2-S4-v0_reward.png)
 
@@ -113,7 +113,7 @@
 
 ### MiniGrid-MultiRoom-N6-v0
 
-![MiniGrid-MultiRoom-N6-v0](images/map_MiniGrid-MultiRoom-N6-v0.png)
+![MiniGrid-MultiRoom-N6-v0](../images/map_MiniGrid-MultiRoom-N6-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MultiRoom-N6-v0_reward.png)
 
@@ -129,7 +129,7 @@
 
 ### MiniGrid-SimpleCrossingS9N3-v0
 
-![MiniGrid-SimpleCrossingS9N3-v0](images/map_MiniGrid-SimpleCrossingS9N3-v0.png)
+![MiniGrid-SimpleCrossingS9N3-v0](../images/map_MiniGrid-SimpleCrossingS9N3-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-SimpleCrossingS9N3-v0_reward.png)
 
@@ -145,7 +145,7 @@
 
 ### MiniGrid-LavaGapS7-v0
 
-![MiniGrid-LavaGapS7-v0](images/map_MiniGrid-LavaGapS7-v0.png)
+![MiniGrid-LavaGapS7-v0](../images/map_MiniGrid-LavaGapS7-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-LavaGapS7-v0_reward.png)
 
@@ -161,7 +161,7 @@
 
 ### MiniGrid-LavaCrossingS9N3-v0
 
-![MiniGrid-LavaCrossingS9N3-v0](images/map_MiniGrid-LavaCrossingS9N3-v0.png)
+![MiniGrid-LavaCrossingS9N3-v0](../images/map_MiniGrid-LavaCrossingS9N3-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-LavaCrossingS9N3-v0_reward.png)
 
@@ -177,7 +177,7 @@
 
 ### MiniGrid-DistShift1-v0
 
-![MiniGrid-DistShift1-v0](images/map_MiniGrid-DistShift1-v0.png)
+![MiniGrid-DistShift1-v0](../images/map_MiniGrid-DistShift1-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DistShift1-v0_reward.png)
 
@@ -193,7 +193,7 @@
 
 ### MiniGrid-Dynamic-Obstacles-6x6-v0
 
-![MiniGrid-Dynamic-Obstacles-6x6-v0](images/map_MiniGrid-Dynamic-Obstacles-6x6-v0.png)
+![MiniGrid-Dynamic-Obstacles-6x6-v0](../images/map_MiniGrid-Dynamic-Obstacles-6x6-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-6x6-v0_reward.png)
 
@@ -209,7 +209,7 @@
 
 ### MiniGrid-Dynamic-Obstacles-16x16-v0
 
-![MiniGrid-Dynamic-Obstacles-16x16-v0](images/map_MiniGrid-Dynamic-Obstacles-16x16-v0.png)
+![MiniGrid-Dynamic-Obstacles-16x16-v0](../images/map_MiniGrid-Dynamic-Obstacles-16x16-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Dynamic-Obstacles-16x16-v0_reward.png)
 
@@ -225,7 +225,7 @@
 
 ### MiniGrid-DoorKey-5x5-v0
 
-![MiniGrid-DoorKey-5x5-v0](images/map_MiniGrid-DoorKey-5x5-v0.png)
+![MiniGrid-DoorKey-5x5-v0](../images/map_MiniGrid-DoorKey-5x5-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DoorKey-5x5-v0_reward.png)
 
@@ -241,7 +241,7 @@
 
 ### MiniGrid-DoorKey-16x16-v0
 
-![MiniGrid-DoorKey-16x16-v0](images/map_MiniGrid-DoorKey-16x16-v0.png)
+![MiniGrid-DoorKey-16x16-v0](../images/map_MiniGrid-DoorKey-16x16-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-DoorKey-16x16-v0_reward.png)
 
@@ -257,7 +257,7 @@
 
 ### MiniGrid-Unlock-v0
 
-![MiniGrid-Unlock-v0](images/map_MiniGrid-Unlock-v0.png)
+![MiniGrid-Unlock-v0](../images/map_MiniGrid-Unlock-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-Unlock-v0_reward.png)
 
@@ -273,7 +273,7 @@
 
 ### MiniGrid-KeyCorridorS3R3-v0
 
-![MiniGrid-KeyCorridorS3R3-v0](images/map_MiniGrid-KeyCorridorS3R3-v0.png)
+![MiniGrid-KeyCorridorS3R3-v0](../images/map_MiniGrid-KeyCorridorS3R3-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-KeyCorridorS3R3-v0_reward.png)
 
@@ -289,7 +289,7 @@
 
 ### MiniGrid-BlockedUnlockPickup-v0
 
-![MiniGrid-BlockedUnlockPickup-v0](images/map_MiniGrid-BlockedUnlockPickup-v0.png)
+![MiniGrid-BlockedUnlockPickup-v0](../images/map_MiniGrid-BlockedUnlockPickup-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-BlockedUnlockPickup-v0_reward.png)
 
@@ -305,7 +305,7 @@
 
 ### MiniGrid-ObstructedMaze-1Dlh-v0
 
-![MiniGrid-ObstructedMaze-1Dlh-v0](images/map_MiniGrid-ObstructedMaze-1Dlh-v0.png)
+![MiniGrid-ObstructedMaze-1Dlh-v0](../images/map_MiniGrid-ObstructedMaze-1Dlh-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-ObstructedMaze-1Dlh-v0_reward.png)
 
@@ -321,7 +321,7 @@
 
 ### MiniGrid-RedBlueDoors-6x6-v0
 
-![MiniGrid-RedBlueDoors-6x6-v0](images/map_MiniGrid-RedBlueDoors-6x6-v0.png)
+![MiniGrid-RedBlueDoors-6x6-v0](../images/map_MiniGrid-RedBlueDoors-6x6-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-RedBlueDoors-6x6-v0_reward.png)
 
@@ -337,7 +337,7 @@
 
 ### MiniGrid-MemoryS7-v0
 
-![MiniGrid-MemoryS7-v0](images/map_MiniGrid-MemoryS7-v0.png)
+![MiniGrid-MemoryS7-v0](../images/map_MiniGrid-MemoryS7-v0.png)
 
 ![Награда по эпизодам, без сглаживания.](images/desktop_ver0_MiniGrid-MemoryS7-v0_reward.png)
 
