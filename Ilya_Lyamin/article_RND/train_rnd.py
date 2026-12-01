@@ -14,11 +14,21 @@
 Алгоритм выбирается в changable_params["algorithm"]: "PPO_RND" - PPO + RND,
 любое другое значение (в collect_rnd - "PPO") - тот же PPO на той же сети, но RND выключен полностью:
 нет target и predictor, нет r_int, шагов случайного агента и лосса V_int, A = A_ext
+
+Карты задаются в changable_params["map_seeds"]: "fixed" - все эпизоды на карте с зерном seed,
+"random" - каждый эпизод новая карта, зёрна карт идут из генератора с зерном seed
+
+Ранняя остановка (fixed_params): нет роста лучшей награды за no_improve_episodes эпизодов
+или награда больше high_reward_bound в n_high_reward эпизодах подряд; 0 выключает условие
+
+Для дообучения в train передаётся weights_path: из best_model.pt берутся веса actor_critic,
+RND (target, predictor, нормализация) начинается заново
 """
 
 import logging
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -100,6 +110,11 @@ def recent_goals(goal_hits: list[bool], success_window: int) -> tuple[int, int]:
     """Сколько эпизодов из последних success_window закончились целью, и сколько их было"""
     tail = goal_hits[-success_window:]
     return sum(tail), len(tail)
+
+
+def high_reward_streak(rewards: list[float], bound: float, n_episodes: int) -> bool:
+    """Все ли последние n_episodes эпизодов закончились с наградой больше bound; n_episodes = 0 - нет"""
+    return 0 < n_episodes <= len(rewards) and all(reward > bound for reward in rewards[-n_episodes:])
 
 
 # Нормализация
@@ -372,13 +387,15 @@ def set_seed(seed: int) -> None:
 
 
 class EpisodeStats:
-    """Логи эпизодов, лучшая модель и остановка без роста награды"""
+    """Логи эпизодов, лучшая модель и ранняя остановка"""
 
     def __init__(self, map_dir: Path, fixed: dict[str, int | float]) -> None:
         self._map_dir = map_dir
         self._no_improve_episodes = int(fixed["no_improve_episodes"])
         self._reward_delta = float(fixed["reward_delta"])
         self._success_window = int(fixed["success_window"])
+        self._high_reward_bound = float(fixed["high_reward_bound"])
+        self._n_high_reward = int(fixed["n_high_reward"])
         self._reward_file = (map_dir / "reward.txt").open("w", encoding="utf-8")
         self._steps_file = (map_dir / "steps_per_ep.txt").open("w", encoding="utf-8")
         # Награда по шагу среды, на котором закончился эпизод: строка "<timestep> <награда>"
@@ -387,6 +404,7 @@ class EpisodeStats:
         self._episodes_without_improvement = 0
         self._episode = 0
         self._goal_hits: list[bool] = []
+        self._rewards: list[float] = []
 
     def add(
         self, reward: float, steps: int, timestep: int, net: ActorCritic, predictor: PredictorNetwork | None
@@ -406,6 +424,7 @@ class EpisodeStats:
         self._reward_timesteps_file.flush()
 
         self._goal_hits.append(reward > 0)
+        self._rewards.append(reward)
         if self._episode % LOG_EVERY_EPISODES == 0:
             logger.info("Эпизод %s завершён, reward %.6f", self._episode, reward)
 
@@ -416,9 +435,16 @@ class EpisodeStats:
                 models["predictor"] = predictor.state_dict()
             torch.save(models, self._map_dir / "best_model.pt")
             self._episodes_without_improvement = 0
-            return True
+        else:
+            self._episodes_without_improvement += 1
 
-        self._episodes_without_improvement += 1
+        if high_reward_streak(self._rewards, self._high_reward_bound, self._n_high_reward):
+            logger.info(
+                "Остановка: награда больше %s в %s эпизодах подряд",
+                self._high_reward_bound,
+                self._n_high_reward,
+            )
+            return False
         if self._episodes_without_improvement < self._no_improve_episodes or self._no_improve_episodes == 0:
             return True
         logger.info(
@@ -494,21 +520,28 @@ def train(
     fixed_params: dict[str, int | float],
     changable_params: dict[str, str],
     seed: int,
+    weights_path: str | None = None,
+    on_episode: Callable[[ActorCritic, float], None] | None = None,
 ) -> tuple[float, int, int]:
     """Обучает PPO или PPO + RND на одной карте и пишет логи в ``run_dir/map_name``
 
     :param map_name: полный id карты, например ``MiniGrid-Empty-8x8-v0``
     :param run_dir: папка запуска вида ``.../ver<номер>/<PPO|PPO_RND>``
-    :param fixed_params: лимиты обучения, окно успеха, ``reward_delta`` и ``n_heatmaps`` -
-        сколько heatmap снять за обучение
-    :param changable_params: ``algorithm`` - ``PPO`` или ``PPO_RND``; обучение всегда на CPU
+    :param fixed_params: лимиты обучения, окно успеха, ``reward_delta``, ``n_heatmaps`` -
+        сколько heatmap снять за обучение, ``high_reward_bound`` и ``n_high_reward`` -
+        остановка, когда награда больше порога в n эпизодах подряд (0 - не останавливать)
+    :param changable_params: ``algorithm`` - ``PPO`` или ``PPO_RND``; ``map_seeds`` - ``fixed``
+        (одна карта с зерном seed) или ``random`` (новая карта каждый эпизод); обучение всегда на CPU
     :param seed: общий сид для всех карт
+    :param weights_path: путь до best_model.pt для дообучения; None - обучение с нуля
+    :param on_episode: вызывается после каждого законченного эпизода с текущей сетью и наградой эпизода
     :return: время до остановки в секундах и число целей среди последних эпизодов окна
     """
     map_name = _require_map_name(map_name)
     run_dir = _require_run_dir(run_dir)
     fixed = fixed_params
     use_rnd = changable_params["algorithm"] == "PPO_RND"
+    random_maps = changable_params["map_seeds"] == "random"
     seed = _require_seed(seed)
     set_seed(seed)
 
@@ -518,8 +551,11 @@ def train(
     intrinsic_writer = IntrinsicRewardWriter(map_dir) if use_rnd else None
     env: Environment | None = None
     try:
-        env = Environment(map_name, N_ENVS, fixed["max_episode_steps"], seed)
+        env = Environment(map_name, N_ENVS, fixed["max_episode_steps"], seed, random_maps)
         net = ActorCritic(env.obs_shape, env.n_actions)
+        if weights_path is not None:
+            # Дообучение: берутся только веса actor_critic, RND начинается заново
+            net.load_state_dict(torch.load(weights_path)["actor_critic"])
         target: TargetNetwork | None = None
         predictor: PredictorNetwork | None = None
         obs_rms: RunningMeanStd | None = None
@@ -562,6 +598,8 @@ def train(
             # Логи эпизодов и ранняя остановка
             stop = False
             for reward, steps, step_end in episodes:
+                if on_episode is not None:
+                    on_episode(net, reward)
                 if not stats.add(reward, steps, step_end, net, predictor):
                     stop = True
                     break

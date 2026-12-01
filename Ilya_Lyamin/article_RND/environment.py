@@ -53,7 +53,9 @@ def _require_actions(actions: object, n_envs: int, n_actions: int) -> np.ndarray
 class Environment:
     """n_envs копий одной карты MiniGrid с общим интерфейсом reset/step."""
 
-    def __init__(self, map_name: str, n_envs: int, max_episode_steps: int, seed: int) -> None:
+    def __init__(
+        self, map_name: str, n_envs: int, max_episode_steps: int, seed: int, random_maps: bool = False
+    ) -> None:
         """
         :param map_name: полный id карты, например ``MiniGrid-DoorKey-5x5-v0``
         :param n_envs: число параллельных копий среды
@@ -61,11 +63,15 @@ class Environment:
         :param seed: зерно карты; каждый reset всех копий идёт с этим зерном, поэтому
             все копии во всех эпизодах - одна и та же карта; пространство действий копии i
             получает зерно seed + i
+        :param random_maps: True - каждый reset идёт с новым зерном карты, зёрна берутся
+            из генератора с зерном seed, поэтому прогон всё равно повторяется
         """
         self.map_name = _require_map_name(map_name)
         self.n_envs = _require_positive_int("n_envs", n_envs)
         self.max_episode_steps = _require_positive_int("max_episode_steps", max_episode_steps)
         self.seed = _require_seed(seed)
+        self.random_maps = random_maps
+        self._map_rng = np.random.default_rng(self.seed)
 
         self._envs = [
             ImgObsWrapper(gym.make(self.map_name, max_steps=self.max_episode_steps))
@@ -82,12 +88,18 @@ class Environment:
         self._episode_rewards = np.zeros(self.n_envs, dtype=np.float32)
         self._episode_lengths = np.zeros(self.n_envs, dtype=np.int64)
 
+    def _map_seed(self) -> int:
+        """Зерно карты для очередного reset: seed или следующее зерно из генератора"""
+        if self.random_maps:
+            return int(self._map_rng.integers(2**31 - 1))
+        return self.seed
+
     def reset(self) -> np.ndarray:
         """Запускает первый эпизод во всех копиях.
 
         :return: наблюдения формы (n_envs, H, W, C)
         """
-        obs = [env.reset(seed=self.seed)[0] for env in self._envs]
+        obs = [env.reset(seed=self._map_seed())[0] for env in self._envs]
         self._episode_rewards[:] = 0
         self._episode_lengths[:] = 0
         return np.stack(obs)
@@ -97,7 +109,7 @@ class Environment:
         return np.array([env.unwrapped.agent_pos for env in self._envs], dtype=np.int64)
 
     def wall_mask(self) -> np.ndarray:
-        """Стены карты: bool (высота, ширина). Карта у всех копий одна, берётся копия 0."""
+        """Стены карты: bool (высота, ширина). Берётся текущая карта копии 0, при random_maps карты разные."""
         grid = self._envs[0].unwrapped.grid
         return np.array(
             [[isinstance(grid.get(x, y), Wall) for x in range(grid.width)] for y in range(grid.height)]
@@ -134,8 +146,8 @@ class Environment:
                 finished.append((float(self._episode_rewards[i]), int(self._episode_lengths[i])))
                 self._episode_rewards[i] = 0
                 self._episode_lengths[i] = 0
-                # Тот же сид, чтобы новый эпизод шёл на той же карте
-                obs, _ = env.reset(seed=self.seed)
+                # При random_maps=False тот же сид, чтобы новый эпизод шёл на той же карте
+                obs, _ = env.reset(seed=self._map_seed())
             all_obs.append(obs)
 
         return np.stack(all_obs), rewards, dones, finished

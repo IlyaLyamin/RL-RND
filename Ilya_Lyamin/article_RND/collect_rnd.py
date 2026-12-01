@@ -26,7 +26,7 @@ MAP_PHOTOS_DIR = ROOT.parent / "images"
 
 SEED = 42
 ALGORITHMS = ("PPO", "PPO_RND")
-TOTAL_TIMESTEPS = 50_000
+TOTAL_TIMESTEPS = 3_000_000
 FIXED_PARAMS = {
     "max_episode_steps": 768,
     "total_timesteps": TOTAL_TIMESTEPS,
@@ -35,12 +35,24 @@ FIXED_PARAMS = {
     "success_window": 10,
     "reward_delta": 0.02,
     # Сколько heatmap снять за обучение: отрезки по total_timesteps / n_heatmaps шагов
-    "n_heatmaps": 4,
+    "n_heatmaps": 8,
+    # Остановка, когда награда больше high_reward_bound в n_high_reward эпизодах подряд; 0 - выключено
+    "high_reward_bound": 0.9,
+    "n_high_reward": 0,
 }
+# "fixed" - все эпизоды на карте с зерном SEED, "random" - каждый эпизод новая карта
+MAP_SEEDS = "fixed"
 # По скольким эпизодам подряд усреднять награду на графике reward от timestep
-REWARD_AVERAGE_EPISODES = 10
+REWARD_AVERAGE_EPISODES = 20
 MAPS = (
-    "MiniGrid-Empty-5x5-v0",
+    "MiniGrid-Empty-16x16-v0",
+    "MiniGrid-FourRooms-v0",
+    "MiniGrid-MultiRoom-N6-v0",
+    "MiniGrid-SimpleCrossingS9N3-v0",
+    "MiniGrid-LavaGapS7-v0",
+    "MiniGrid-LavaCrossingS9N3-v0",
+    "MiniGrid-DoorKey-16x16-v0",
+    "MiniGrid-MemoryS7-v0"
 )
 
 
@@ -102,7 +114,7 @@ def _train_map(run_dir: Path, algorithm: str, map_name: str) -> dict[str, object
             map_name,
             str(run_dir),
             FIXED_PARAMS,
-            {"algorithm": algorithm},
+            {"algorithm": algorithm, "map_seeds": MAP_SEEDS},
             SEED,
         )
     except Exception as exc:
