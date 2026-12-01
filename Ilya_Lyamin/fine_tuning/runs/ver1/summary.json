@@ -1,0 +1,25 @@
+{
+  "weights_path": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-FourRooms-v0/best_model.pt",
+  "map": "MiniGrid-FourRooms-v0",
+  "seed": 50,
+  "algorithm": "PPO",
+  "map_seeds": "fixed",
+  "fixed_params": {
+    "max_episode_steps": 768,
+    "total_timesteps": 1000000,
+    "no_improve_episodes": 0,
+    "n_success": 7,
+    "success_window": 10,
+    "reward_delta": 0.02,
+    "n_heatmaps": 4,
+    "high_reward_bound": 0.9,
+    "n_high_reward": 20
+  },
+  "show_every": 50,
+  "seconds": 47.85328140016645,
+  "goals": 10,
+  "counted": 10,
+  "episodes": 154,
+  "found_path": true,
+  "finished": true
+}
