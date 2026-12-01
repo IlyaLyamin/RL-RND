@@ -44,6 +44,7 @@ class RNDModule:
     :param feature_dim: размер выходного признака обеих сетей
     :param lr: learning rate Adam для predictor
     :param device: ``cpu`` или ``cuda``; для MiniGrid хватает ``cpu``
+    :param channels_last: раскладка наблюдений из среды (HWC=True); ``None`` — эвристика
     """
 
     def __init__(
@@ -52,12 +53,19 @@ class RNDModule:
         feature_dim: int = 128,
         lr: float = 1e-4,
         device: str = "cpu",
+        channels_last: bool | None = None,
     ) -> None:
         if len(obs_shape) != 3:
             raise ValueError(f"obs_shape должен быть (C,H,W) или (H,W,C), получено {obs_shape!r}")
         # MiniGrid после ImgObsWrapper отдаёт HWC (7,7,3); SB3 CnnPolicy
         # транспонирует в CHW через VecTransposeImage. RNDModule делает то же сам.
-        self.channels_last = obs_shape[-1] <= 16 and obs_shape[0] > 16
+        # Раньше здесь было `obs_shape[-1] <= 16 and obs_shape[0] > 16`, что для (7,7,3)
+        # давало False (7 > 16 ложно), и оси читались неверно.
+        if channels_last is None:
+            # HWC, если последняя ось (каналы) короче обеих пространственных:
+            # (7, 7, 3) -> True, (3, 7, 7) -> False.
+            channels_last = obs_shape[-1] < min(obs_shape[0], obs_shape[1])
+        self.channels_last = bool(channels_last)
         if self.channels_last:
             h, w, c = obs_shape
             self.obs_shape = (c, h, w)

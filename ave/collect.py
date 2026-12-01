@@ -8,7 +8,8 @@
 
 MACHINE = "desktop"
 SEED = 42
-DEVICES = ("cpu", "cuda")
+MODE = "baseline"  # заполняется в main()
+DEVICES = ("cpu",)
 # Параметры baseline. Для RND-прогона main(run_rnd=True) добавит RND-ключи.
 FIXED_PARAMS = {
     "max_episode_steps": 768,
@@ -96,6 +97,7 @@ def _write_summary(path: Path, device: str, ver: int, rows: list[dict[str, objec
         "device": device,
         "ver": ver,
         "seed": SEED,
+        "mode": MODE,
         "fixed_params": FIXED_PARAMS,
         "rnd_params": RND_PARAMS,
         "maps": rows,
@@ -160,19 +162,29 @@ def _run_device(ver: int, device: str, maps: tuple[str, ...], params: dict[str, 
             )
 
 
-def main(*, run_rnd: bool = False, maps: tuple[str, ...] = ACTIVE_MAPS) -> None:
+def main(
+    *,
+    run_rnd: bool = False,
+    maps: tuple[str, ...] = ACTIVE_MAPS,
+    ver: int | None = None,
+) -> None:
     """Один прогон по ``maps``. ``run_rnd`` включает RND-обёртку.
 
     Каждый вызов ``main`` получает следующий ``ver`` (baseline → ver0,
     RND → ver1 и т.д.). Отчёт собирается в ``finally``.
     """
+    global MODE
+    MODE = "rnd_sum_reward" if run_rnd else "baseline"
     params: dict[str, object] = dict(FIXED_PARAMS)
     if run_rnd:
         params.update(RND_PARAMS)
     else:
         params["use_rnd"] = False
 
-    ver = next_ver(ROOT, MACHINE)
+    if ver is None:
+        ver = next_ver(ROOT, MACHINE)
+    elif any((ROOT / f"{MACHINE}_{d}_ver{ver}").exists() for d in DEVICES):
+        raise FileExistsError(f"ver{ver} уже существует — выберите другой номер")
     logger.info(
         "%s ver%s, seed %s, устройства %s, RND=%s, карт %s",
         MACHINE,
@@ -203,5 +215,27 @@ if __name__ == "__main__":
         action="store_true",
         help="прогнать полный MAPS вместо ACTIVE_MAPS",
     )
+    parser.add_argument("--maps", nargs="+", metavar="MAP", help="список карт (по умолчанию ACTIVE_MAPS)")
+    parser.add_argument("--seed", type=int, default=None, help="seed (по умолчанию SEED)")
+    parser.add_argument("--steps", type=int, default=None, help="total_timesteps")
+    parser.add_argument(
+        "--no-improve",
+        type=int,
+        default=None,
+        help="no_improve_episodes; для длинных прогонов на сложных картах задайте 1000000000",
+    )
+    parser.add_argument(
+        "--ver",
+        type=int,
+        default=None,
+        help="явный номер ver (обязателен при параллельных запусках)",
+    )
     args = parser.parse_args()
-    main(run_rnd=args.rnd, maps=MAPS if args.all_maps else ACTIVE_MAPS)
+    if args.seed is not None:
+        SEED = args.seed
+    if args.steps is not None:
+        FIXED_PARAMS["total_timesteps"] = args.steps
+    if args.no_improve is not None:
+        FIXED_PARAMS["no_improve_episodes"] = args.no_improve
+    selected = tuple(args.maps) if args.maps else (MAPS if args.all_maps else ACTIVE_MAPS)
+    main(run_rnd=args.rnd, maps=selected, ver=args.ver)

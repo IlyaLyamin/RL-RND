@@ -232,7 +232,9 @@ class EpisodeStats(BaseCallback):
         metric = self._ep_r_ext_sum if self._use_rnd else reward
         self._ep_r_ext_sum = 0.0
 
-        self._goal_hits.append(reward > 0)
+        # Успех считаем по ВНЕШНЕЙ награде: в RND-режиме `reward` из Monitor уже содержит
+        # β·r_int (≥0), и `reward > 0` было бы истинно почти для любого эпизода.
+        self._goal_hits.append(metric > 0)
         if self._episode % LOG_EVERY_EPISODES == 0:
             logger.info("Эпизод %s завершён, reward %.6f", self._episode, reward)
 
@@ -456,6 +458,7 @@ def train(
                 feature_dim=int(fixed["rnd_feature_dim"]),
                 lr=float(fixed["rnd_lr"]),
                 device=device,
+                channels_last=True,  # ImgObsWrapper отдаёт HWC (7, 7, 3)
             )
             env = IntrinsicRewardWrapper(
                 env,
