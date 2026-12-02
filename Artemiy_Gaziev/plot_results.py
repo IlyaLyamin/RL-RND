@@ -2,82 +2,94 @@ import matplotlib.pyplot as plt
 import numpy as np
 from pathlib import Path
 
-# Настройки стиля
 plt.style.use('ggplot')
 
 def load_data(filepath):
-    """Читает файл с двумя колонками и возвращает два массива."""
     data = np.loadtxt(filepath)
     if data.ndim == 1:
         return np.array([data[0]]), np.array([data[1]])
     return data[:, 0], data[:, 1]
 
 def moving_average(data, window=20):
-    """Сглаживание для красивых графиков."""
     if len(data) < window:
         return data
     return np.convolve(data, np.ones(window)/window, mode='valid')
 
-# Эксперименты (Baseline: 10, 12, 14 | Episodic: 11, 13, 15)
-baseline_dirs = ["laptop_cpu_ver10", "laptop_cpu_ver12", "laptop_cpu_ver14"]
-episodic_dirs = ["laptop_cpu_ver11", "laptop_cpu_ver13", "laptop_cpu_ver15"]
+# Эксперимент 1 (ver10-15)
+exp1_base = ["laptop_cpu_ver10", "laptop_cpu_ver12", "laptop_cpu_ver14"]
+exp1_episodic = ["laptop_cpu_ver11", "laptop_cpu_ver13", "laptop_cpu_ver15"]
+
+# Эксперимент 2 (ver20-25)
+exp2_base = ["laptop_cpu_ver20", "laptop_cpu_ver22", "laptop_cpu_ver24"]
+exp2_dir = ["laptop_cpu_ver21", "laptop_cpu_ver23", "laptop_cpu_ver25"]
+
 map_name = "MiniGrid-KeyCorridorS3R3-v0"
 
-def plot_metric(metric_file, title, ylabel, is_success_rate=False, max_steps=768):
-    plt.figure(figsize=(10, 6))
+def plot_comparison(file, title, ylabel, is_success_rate=False):
+    fig, axes = plt.subplots(1, 2, figsize=(15, 5))
     
-    for dirs, label, color in [(baseline_dirs, "Baseline RND", "blue"), 
-                               (episodic_dirs, "Episodic RND", "orange")]:
-        all_episodes = []
+    # График 1: Эксперимент 1
+    for dirs, label, color in [(exp1_base, "Baseline RND", "blue"), 
+                               (exp1_episodic, "Episodic (x,y)", "orange")]:
         all_values = []
-        
         for d in dirs:
-            filepath = Path(d) / map_name / metric_file
-            if not filepath.exists():
-                continue
-            
+            p = Path(d) / map_name / file
+            if not p.exists(): continue
             if is_success_rate:
-                # Для успехов читаем steps_per_ep.txt
-                eps, steps = load_data(filepath)
-                # 1 если короче 768, иначе 0
-                success = (steps < max_steps).astype(float)
-                values = moving_average(success, window=20)
-                episodes = eps[19:] # Сдвиг из-за сглаживания
+                eps, steps = load_data(p)
+                values = moving_average((steps < 768).astype(float), window=20)
+                episodes = eps[19:]
             else:
-                eps, values = load_data(filepath)
+                eps, values = load_data(p)
                 values = moving_average(values, window=20)
                 episodes = eps[19:]
-                
-            all_episodes.append(episodes)
+            all_values.append(values)
+        
+        if not all_values: continue
+        min_len = min(len(v) for v in all_values)
+        mean_v = np.mean([v[:min_len] for v in all_values], axis=0)
+        std_v = np.std([v[:min_len] for v in all_values], axis=0)
+        
+        axes[0].plot(episodes[:min_len], mean_v, label=label, color=color)
+        axes[0].fill_between(episodes[:min_len], mean_v - std_v, mean_v + std_v, color=color, alpha=0.2)
+
+    axes[0].set_title(f"Experiment 1 (x,y): {title}", fontsize=12)
+    axes[0].set_ylabel(ylabel)
+    axes[0].legend()
+
+    # График 2: Эксперимент 2
+    for dirs, label, color in [(exp2_base, "Baseline RND", "blue"), 
+                               (exp2_dir, "Episodic (x,y,dir)", "red")]:
+        all_values = []
+        for d in dirs:
+            p = Path(d) / map_name / file
+            if not p.exists(): continue
+            if is_success_rate:
+                eps, steps = load_data(p)
+                values = moving_average((steps < 768).astype(float), window=20)
+                episodes = eps[19:]
+            else:
+                eps, values = load_data(p)
+                values = moving_average(values, window=20)
+                episodes = eps[19:]
             all_values.append(values)
             
-        # Усредняем по сидам (берем минимальную длину, чтобы не было ошибки)
+        if not all_values: continue
         min_len = min(len(v) for v in all_values)
-        if min_len == 0: continue
+        mean_v = np.mean([v[:min_len] for v in all_values], axis=0)
+        std_v = np.std([v[:min_len] for v in all_values], axis=0)
         
-        mean_values = np.mean([v[:min_len] for v in all_values], axis=0)
-        std_values = np.std([v[:min_len] for v in all_values], axis=0)
-        mean_eps = all_episodes[0][:min_len]
-        
-        # Рисуем линию и полупрозрачную зону (разброс между сидами)
-        plt.plot(mean_eps, mean_values, label=label, color=color, linewidth=2)
-        plt.fill_between(mean_eps, mean_values - std_values, mean_values + std_values, color=color, alpha=0.2)
+        axes[1].plot(episodes[:min_len], mean_v, label=label, color=color)
+        axes[1].fill_between(episodes[:min_len], mean_v - std_v, mean_v + std_v, color=color, alpha=0.2)
 
-    plt.title(title, fontsize=14)
-    plt.xlabel("Эпизоды", fontsize=12)
-    plt.ylabel(ylabel, fontsize=12)
-    plt.legend()
-    plt.grid(True, linestyle='--', alpha=0.7)
+    axes[1].set_title(f"Experiment 2 (x,y,dir): {title}", fontsize=12)
+    axes[1].legend()
+
     plt.tight_layout()
-    
-    filename = f"plot_{metric_file.replace('.txt', '')}.png"
-    plt.savefig(filename, dpi=300)
-    print(f"График сохранен: {filename}")
+    plt.savefig(f"plot_{file.replace('.txt', '')}.png", dpi=300)
     plt.close()
 
-# Строим три графика
-plot_metric("coverage.txt", "Исследование среды (Покрытие клеток)", "Уникальные клетки за эпизод")
-plot_metric("steps_per_ep.txt", "Доля успешных эпизодов (Success Rate)", "Вероятность победы", is_success_rate=True)
-plot_metric("r_ext.txt", "Внешняя награда (r_ext)", "Средняя награда за эпизод")
-
-print("Все графики готовы!")
+plot_comparison("coverage.txt", "Coverage", "Cells")
+plot_comparison("r_ext.txt", "External Reward", "r_ext")
+plot_comparison("steps_per_ep.txt", "Success Rate", "Win", is_success_rate=True)
+print("Графики обновлены!")
