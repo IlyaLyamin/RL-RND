@@ -1,0 +1,22 @@
+# Системный мусор Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Тяжелые бинарные файлы (веса моделей)
+*.zip
+*.pt
+
+# Старые и неактуальные папки с логами
+laptop_cpu_ver0/
+laptop_cpu_ver1/
+laptop_cpu_ver2/
+laptop_cpu_ver3/
+laptop_cpu_ver4/
+laptop_cpu_ver5/
+laptop_cpu_ver6/
+laptop_cpu_ver7/
+laptop_cpu_ver9*/
+desktop_cpu_ver*/
+desktop_cuda_ver*/
+laptop_cuda_ver*/
