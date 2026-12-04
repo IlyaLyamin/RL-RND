@@ -1,0 +1,7 @@
+{
+  "desktop_cpu_ver0": {"label": "baseline"},
+  "desktop_cpu_ver1": {"label": "rnd_b_OLD(2 bugs)", "exclude_from_summary": true},
+  "desktop_cpu_ver2": {"label": "rnd_sum_reward"},
+  "laptop_cpu_ver0": {"label": "smoke_baseline", "max_steps": 200, "exclude_from_summary": true},
+  "laptop_cpu_ver1": {"label": "smoke_rnd(old)", "max_steps": 200, "exclude_from_summary": true}
+}

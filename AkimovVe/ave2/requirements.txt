@@ -1,0 +1,7 @@
+stable-baselines3>=2.0
+gymnasium
+minigrid
+torch
+numpy
+matplotlib
+pytest
