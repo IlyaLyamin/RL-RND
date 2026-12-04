@@ -1,37 +1,18 @@
 """Обход карт MiniGrid на текущей машине и вызов сборки отчёта"""
 
-MACHINE = "desktop"
+MACHINE = "laptop"
 SEED = 42
-DEVICES = ("cpu", "cuda")
+DEVICES = ("cpu",)
 FIXED_PARAMS = {
     "max_episode_steps": 768,
     "total_timesteps": 1_000_000,
-    "no_improve_episodes": 500,
+    "no_improve_episodes": 0,
     "n_success": 7,
     "success_window": 10,
     "reward_delta": 0.02,
 }
 MAPS = (
-    "MiniGrid-Empty-5x5-v0",
-    "MiniGrid-Empty-16x16-v0",
-    "MiniGrid-Empty-Random-6x6-v0",
-    "MiniGrid-FourRooms-v0",
-    "MiniGrid-MultiRoom-N2-S4-v0",
-    "MiniGrid-MultiRoom-N6-v0",
-    "MiniGrid-SimpleCrossingS9N3-v0",
-    "MiniGrid-LavaGapS7-v0",
-    "MiniGrid-LavaCrossingS9N3-v0",
-    "MiniGrid-DistShift1-v0",
-    "MiniGrid-Dynamic-Obstacles-6x6-v0",
-    "MiniGrid-Dynamic-Obstacles-16x16-v0",
-    "MiniGrid-DoorKey-5x5-v0",
-    "MiniGrid-DoorKey-16x16-v0",
-    "MiniGrid-Unlock-v0",
-    "MiniGrid-KeyCorridorS3R3-v0",
-    "MiniGrid-BlockedUnlockPickup-v0",
-    "MiniGrid-ObstructedMaze-1Dlh-v0",
-    "MiniGrid-RedBlueDoors-6x6-v0",
-    "MiniGrid-MemoryS7-v0",
+    "MiniGrid-MultiRoom-N4-S5-v1",
 )
 
 import json
@@ -42,7 +23,7 @@ from pathlib import Path
 import torch
 
 from report import build_report
-from Ilya_Lyamin.time_measurements.train_PPO import train
+from train_PPO import train
 
 ROOT = Path(__file__).resolve().parent
 
