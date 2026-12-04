@@ -1,0 +1,10 @@
+desktop ver103, seed 0, устройства cpu, RND=False, карт 1
+desktop cpu: старт MiniGrid-DoorKey-8x8-v0
+Эпизод 100 завершён, reward 0.000000
+Эпизод 200 завершён, reward 0.000000
+Эпизод 300 завершён, reward 0.000000
+Эпизод 400 завершён, reward 0.000000
+Эпизод 500 завершён, reward 0.000000
+Эпизод 600 завершён, reward 0.000000
+desktop cpu MiniGrid-DoorKey-8x8-v0: 1254.6 с, цели 0 из 10
+Отчёт: C:\Users\1111\dev\vk\NN\project\RL-RND\ave\desktop_ver103.md
