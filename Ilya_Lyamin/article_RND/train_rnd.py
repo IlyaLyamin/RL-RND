@@ -12,6 +12,10 @@
 по шагам случайного агента
 
 Алгоритм выбирается в changable_params["algorithm"]: "PPO_RND" - PPO + RND,
+"PPO_RND_ACTION" - PPO + RND по паре (s, a): сети из upgrade_rnd/upgrade_rnd_networks.py
+получают текущее наблюдение s и действие a вместо следующего наблюдения s',
+"PPO_RND_COUNT" - PPO + RND с эпизодическим счётчиком из upgrade_rnd/episodic_count.py:
+r_int делится на sqrt(числа посещений клетки в эпизоде), а после нормализации умножается на COUNT_INT_SCALE,
 любое другое значение (в collect_rnd - "PPO") - тот же PPO на той же сети, но RND выключен полностью:
 нет target и predictor, нет r_int, шагов случайного агента и лосса V_int, A = A_ext
 
@@ -27,6 +31,7 @@ RND (target, predictor, нормализация) начинается зано�
 
 import logging
 import re
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -39,6 +44,11 @@ from actor_critic import ActorCritic
 from environment import Environment, _require_map_name, _require_seed
 from memory import Memory
 from rnd_networks import PredictorNetwork, TargetNetwork
+
+# Сети RND по паре (s, a) лежат в соседней папке upgrade_rnd
+sys.path.append(str(Path(__file__).resolve().parents[1] / "upgrade_rnd"))
+from upgrade_rnd_networks import ActionPredictorNetwork, ActionTargetNetwork
+from episodic_count import EpisodicCounter
 
 # Константы Значения из таблиц 2-5 статьи и кода авторов
 N_ENVS = 4
@@ -69,6 +79,8 @@ INT_COEF = 1.0
 EXT_COEF = 2.0
 # Доля опыта, на которой учится predictor
 PREDICTOR_PROPORTION = 0.25
+# Множитель нормированной r_int у PPO_RND_COUNT, чтобы бонус был заметен на фоне внешней награды
+COUNT_INT_SCALE = 10.0
 # Число шагов случайного агента в каждой копии для начальной нормализации наблюдений
 RANDOM_AGENT_STEPS = 128 * 50
 # Через сколько шагов случайного агента обновлять статистики
@@ -84,7 +96,7 @@ LOG_EVERY_UPDATES = 10
 # Каждый N-й завершённый эпизод пишется в консоль
 LOG_EVERY_EPISODES = 100
 
-# Папка запуска: ver<номер>/<алгоритм>
+# Папка запуска лежит внутри папки ver<номер>
 RUN_VER_NAME = re.compile(r"^ver(\d+)$")
 
 logger = logging.getLogger("train_rnd")
@@ -98,11 +110,11 @@ logger.propagate = False
 
 # Проверки аргументов train
 def _require_run_dir(run_dir: object) -> str:
-    """Проверяет папку запуска: .../ver<номер>/<алгоритм>"""
+    """Проверяет папку запуска: она лежит внутри папки ver<номер>, например .../ver<номер>/<алгоритм>"""
     if type(run_dir) is not str or run_dir == "":
         raise TypeError("run_dir должен быть непустой строкой")
-    if RUN_VER_NAME.fullmatch(Path(run_dir).parent.name) is None:
-        raise ValueError("папка запуска должна иметь вид .../ver<номер>/<алгоритм>")
+    if not any(RUN_VER_NAME.fullmatch(parent.name) for parent in Path(run_dir).parents):
+        raise ValueError("папка запуска должна лежать внутри папки ver<номер>")
     return run_dir
 
 
@@ -190,41 +202,66 @@ def normalize_intrinsic_rewards(
 
 # RND
 def rnd_errors(
-    target: TargetNetwork, predictor: PredictorNetwork, next_obs: torch.Tensor, obs_rms: RunningMeanStd
+    target: TargetNetwork | ActionTargetNetwork,
+    predictor: PredictorNetwork | ActionPredictorNetwork,
+    obs: torch.Tensor,
+    obs_rms: RunningMeanStd,
+    actions: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Ошибка predictor для каждого наблюдения: среднее по признакам MSE target predict
 
-    :param next_obs: наблюдения s' формы (B, H, W, C)
+    :param obs: наблюдения формы (B, H, W, C): s' у RND статьи, s у RND по действию
+    :param actions: None у RND статьи; действия a, сделанные в s, формы (B,) у RND по действию
     :return: ошибки формы (B,)
     """
-    x = normalize_obs(next_obs, obs_rms)
-    with torch.no_grad():
-        target_features = target(x)
-    predicted_features = predictor(x)
+    x = normalize_obs(obs, obs_rms)
+    if actions is None:
+        with torch.no_grad():
+            target_features = target(x)
+        predicted_features = predictor(x)
+    else:
+        with torch.no_grad():
+            target_features = target(x, actions)
+        predicted_features = predictor(x, actions)
     return ((predicted_features - target_features) ** 2).mean(dim=-1)
 
 
 def compute_intrinsic_rewards(
-    target: TargetNetwork, predictor: PredictorNetwork, memory: Memory, obs_rms: RunningMeanStd
+    target: TargetNetwork | ActionTargetNetwork,
+    predictor: PredictorNetwork | ActionPredictorNetwork,
+    memory: Memory,
+    obs_rms: RunningMeanStd,
+    use_action: bool,
 ) -> torch.Tensor:
-    """Сырые r_int сразу для всех next_obs rollout
+    """Сырые r_int сразу для всего rollout: по next_obs, а при use_action по парам (obs, action)
 
     :return: награды формы (n_steps, n_envs)
     """
-    next_obs = memory.next_obs.reshape(-1, *memory.obs_shape)
+    if use_action:
+        obs = memory.obs.reshape(-1, *memory.obs_shape)
+        actions = memory.actions.reshape(-1)
+    else:
+        obs = memory.next_obs.reshape(-1, *memory.obs_shape)
+        actions = None
     with torch.no_grad():
-        errors = rnd_errors(target, predictor, next_obs, obs_rms)
+        errors = rnd_errors(target, predictor, obs, obs_rms, actions)
     return errors.reshape(memory.n_steps, memory.n_envs)
 
 
 # Сбор опыта
 def collect_rollout(
-    env: Environment, net: ActorCritic, memory: Memory, obs: np.ndarray, timestep: int
+    env: Environment,
+    net: ActorCritic,
+    memory: Memory,
+    obs: np.ndarray,
+    timestep: int,
+    counter: EpisodicCounter | None = None,
 ) -> tuple[np.ndarray, list[tuple[float, int, int]]]:
     """Играет текущей политикой N_STEPS шагов во всех копиях и заполняет memory
 
     :param obs: наблюдения, с которых начинается rollout
     :param timestep: сколько шагов среды сделано до этого rollout суммарно по всем копиям
+    :param counter: эпизодический счётчик у PPO_RND_COUNT, иначе None
     :return: наблюдения после последнего шага и список (награда, длина, timestep конца) законченных эпизодов
     """
     memory.clear()
@@ -236,6 +273,9 @@ def collect_rollout(
             obs_tensor = torch.as_tensor(obs)
             action, log_prob, value_int, value_ext = net.act(obs_tensor)
             next_obs, reward_ext, done, episodes = env.step(action.cpu().numpy())
+            if counter is not None:
+                # Клетки агентов после шага - для эпизодического счётчика
+                counter.visit(env.agent_positions(), done)
             memory.add(obs, action, log_prob, value_int, value_ext, reward_ext, done, next_obs)
             # После этого шага всего сделано timestep + memory.step * n_envs шагов среды
             step_end = timestep + memory.step * memory.n_envs
@@ -319,18 +359,20 @@ def flatten_by_env(x: torch.Tensor) -> torch.Tensor:
 
 def update(
     net: ActorCritic,
-    target: TargetNetwork | None,
-    predictor: PredictorNetwork | None,
+    target: TargetNetwork | ActionTargetNetwork | None,
+    predictor: PredictorNetwork | ActionPredictorNetwork | None,
     optimizer: torch.optim.Optimizer,
     memory: Memory,
     advantages: torch.Tensor,
     returns_int: torch.Tensor | None,
     returns_ext: torch.Tensor,
     obs_rms: RunningMeanStd | None,
+    use_action: bool,
 ) -> dict[str, float]:
     """N_EPOCHS эпох по N_MINIBATCHES минибатчам с общим шагом Adam для PPO и predictor
 
     Если predictor None (алгоритм PPO), predictor не учится и V_int не входит в лосс
+    При use_action predictor учится на парах (obs, action), иначе на next_obs
 
     Опыт разворачивается по копиям среды, и минибатч - подряд идущий кусок без перемешивания
     При нескольких копиях это копии среды целиком со всеми шагами rollout,
@@ -360,7 +402,11 @@ def update(
             ent_loss = -ENT_COEF * entropy.mean()
             if use_rnd:
                 vf_loss = value_loss(value_ext, returns_ext_all[batch], value_int, returns_int_all[batch])
-                aux_loss = predictor_loss(rnd_errors(target, predictor, next_obs_all[batch], obs_rms))
+                if use_action:
+                    errors = rnd_errors(target, predictor, obs_all[batch], obs_rms, actions_all[batch])
+                else:
+                    errors = rnd_errors(target, predictor, next_obs_all[batch], obs_rms)
+                aux_loss = predictor_loss(errors)
             else:
                 vf_loss = value_loss(value_ext, returns_ext_all[batch])
                 aux_loss = torch.zeros(())
@@ -407,7 +453,12 @@ class EpisodeStats:
         self._rewards: list[float] = []
 
     def add(
-        self, reward: float, steps: int, timestep: int, net: ActorCritic, predictor: PredictorNetwork | None
+        self,
+        reward: float,
+        steps: int,
+        timestep: int,
+        net: ActorCritic,
+        predictor: PredictorNetwork | ActionPredictorNetwork | None,
     ) -> bool:
         """Записывает законченный эпизод
 
@@ -526,11 +577,12 @@ def train(
     """Обучает PPO или PPO + RND на одной карте и пишет логи в ``run_dir/map_name``
 
     :param map_name: полный id карты, например ``MiniGrid-Empty-8x8-v0``
-    :param run_dir: папка запуска вида ``.../ver<номер>/<PPO|PPO_RND>``
+    :param run_dir: папка запуска внутри папки ver<номер>, например ``.../ver<номер>/<алгоритм>``
     :param fixed_params: лимиты обучения, окно успеха, ``reward_delta``, ``n_heatmaps`` -
         сколько heatmap снять за обучение, ``high_reward_bound`` и ``n_high_reward`` -
         остановка, когда награда больше порога в n эпизодах подряд (0 - не останавливать)
-    :param changable_params: ``algorithm`` - ``PPO`` или ``PPO_RND``; ``map_seeds`` - ``fixed``
+    :param changable_params: ``algorithm`` - ``PPO``, ``PPO_RND``, ``PPO_RND_ACTION`` или ``PPO_RND_COUNT``;
+        ``map_seeds`` - ``fixed``
         (одна карта с зерном seed) или ``random`` (новая карта каждый эпизод); обучение всегда на CPU
     :param seed: общий сид для всех карт
     :param weights_path: путь до best_model.pt для дообучения; None - обучение с нуля
@@ -540,7 +592,11 @@ def train(
     map_name = _require_map_name(map_name)
     run_dir = _require_run_dir(run_dir)
     fixed = fixed_params
-    use_rnd = changable_params["algorithm"] == "PPO_RND"
+    # PPO_RND_ACTION - тот же PPO + RND, но сети RND получают пару (s, a)
+    use_action = changable_params["algorithm"] == "PPO_RND_ACTION"
+    # PPO_RND_COUNT - тот же PPO + RND, но r_int уменьшается при повторных посещениях клетки в эпизоде
+    use_count = changable_params["algorithm"] == "PPO_RND_COUNT"
+    use_rnd = changable_params["algorithm"] == "PPO_RND" or use_action or use_count
     random_maps = changable_params["map_seeds"] == "random"
     seed = _require_seed(seed)
     set_seed(seed)
@@ -556,13 +612,17 @@ def train(
         if weights_path is not None:
             # Дообучение: берутся только веса actor_critic, RND начинается заново
             net.load_state_dict(torch.load(weights_path)["actor_critic"])
-        target: TargetNetwork | None = None
-        predictor: PredictorNetwork | None = None
+        target: TargetNetwork | ActionTargetNetwork | None = None
+        predictor: PredictorNetwork | ActionPredictorNetwork | None = None
         obs_rms: RunningMeanStd | None = None
         parameters = list(net.parameters())
-        if use_rnd:
+        if use_action:
+            target = ActionTargetNetwork(env.obs_shape, env.n_actions)
+            predictor = ActionPredictorNetwork(env.obs_shape, env.n_actions)
+        elif use_rnd:
             target = TargetNetwork(env.obs_shape)
             predictor = PredictorNetwork(env.obs_shape)
+        if use_rnd:
             parameters += list(predictor.parameters())
             obs_rms = RunningMeanStd(env.obs_shape)
             reward_rms = RunningMeanStd(())
@@ -570,6 +630,7 @@ def train(
         # Один оптимизатор на policy/value и predictor Target не обучается
         optimizer = torch.optim.Adam(parameters, lr=LEARNING_RATE)
         memory = Memory(N_STEPS, N_ENVS, env.obs_shape, env.grid_shape)
+        counter = EpisodicCounter(N_ENVS) if use_count else None
 
         started = time.perf_counter()
 
@@ -589,7 +650,7 @@ def train(
         memory.reset_heatmap()
         for update_index in range(1, n_updates + 1):
             # 1. Сбор опыта текущей политикой
-            obs, episodes = collect_rollout(env, net, memory, obs, timesteps)
+            obs, episodes = collect_rollout(env, net, memory, obs, timesteps, counter)
             timesteps += N_STEPS * N_ENVS
             if update_index in heatmap_ends:
                 heatmap_writer.write(memory, segment_start, timesteps)
@@ -610,13 +671,18 @@ def train(
 
             if use_rnd:
                 # 2. Внутренние награды по старым статистикам нормализации
-                rewards_int = compute_intrinsic_rewards(target, predictor, memory, obs_rms)
+                rewards_int = compute_intrinsic_rewards(target, predictor, memory, obs_rms, use_action)
 
                 # 3. Статистики нормализации обновляются по obs после rollout
                 obs_rms.update(flatten(memory.obs))
 
                 # 4. Нормализация r_int Внешняя награда не нормализуется
-                memory.set_rewards_int(normalize_intrinsic_rewards(rewards_int, reward_filter, reward_rms))
+                # У PPO_RND_COUNT ошибка predictor сначала делится на sqrt(посещений клетки в эпизоде)
+                bonus = rewards_int * counter.take_scales() if use_count else rewards_int
+                rewards_int_norm = normalize_intrinsic_rewards(bonus, reward_filter, reward_rms)
+                if use_count:
+                    rewards_int_norm = COUNT_INT_SCALE * rewards_int_norm
+                memory.set_rewards_int(rewards_int_norm)
                 intrinsic_writer.write(timesteps, rewards_int, memory.rewards_int)
 
             # 5. GAE: внутренний поток неэпизодический, внешний обрывается на конце эпизода
@@ -636,7 +702,7 @@ def train(
             # 6. PPO-эпохи и обучение predictor
             losses = update(
                 net, target, predictor, optimizer, memory,
-                advantages, returns_int, returns_ext, obs_rms,
+                advantages, returns_int, returns_ext, obs_rms, use_action,
             )
 
             if update_index % LOG_EVERY_UPDATES == 0:
