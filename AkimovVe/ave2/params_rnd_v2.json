@@ -1,0 +1,12 @@
+{
+  "max_episode_steps": 768,
+  "total_timesteps": 200000,
+  "no_improve_episodes": 500,
+  "n_success": 7,
+  "success_window": 10,
+  "reward_delta": 0.02,
+  "use_rnd": true,
+  "rnd_int_norm": "rollout",
+  "rnd_update_proportion": 0.25,
+  "rnd_epochs": 1
+}
