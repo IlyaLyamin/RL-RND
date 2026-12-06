@@ -1,0 +1,89 @@
+% ActorCritic из article_RND/actor_critic.py, алгоритм PPO: RND выключен, голова V_int не обучается и не нарисована
+% Input 3x7x7 -> Feature extraction (3 Conv 2x2 + ReLU, Flatten) 1024
+%       -> Linear + ReLU 256 -> Linear + ReLU 448
+%       -> policy: Linear + ReLU 448, сумма с входом ветки -> Linear 7 (логиты pi)
+%       -> value:  Linear + ReLU 448, сумма с входом ветки -> Linear 1 (V_ext)
+% Сборка из этой папки: pdflatex actor_critic_ppo.tex
+% Библиотека PlotNeuralNet лежит в project/PlotNeuralNet (вне репозитория RL-RND),
+% этот файл в project/RL-RND/Ilya_Lyamin/architectures.
+\documentclass[border=8pt, multi, tikz]{standalone}
+\usepackage{import}
+\subimport{../../../PlotNeuralNet/PlotNeuralNet/Layers/}{init}
+\usetikzlibrary{positioning}
+\usetikzlibrary{3d}
+\usetikzlibrary{calc}
+
+\def\InputColor{rgb:black,1;white,6}
+\def\ExtractorColor{rgb:yellow,5;red,2.5;white,5}
+\def\FcColor{rgb:blue,5;red,2.5;white,5}
+\def\FcReluColor{rgb:blue,5;red,5;white,4}
+\def\HeadColor{rgb:green,5;blue,2;white,5}
+\def\SumColor{rgb:blue,5;green,15}
+% Подпись в одну строку: у тонких блоков PlotNeuralNet иначе переносит её по словам
+\newcommand{\oneline}[1]{\makebox[0pt]{#1}}
+
+\begin{document}
+\begin{tikzpicture}
+\tikzstyle{connection}=[ultra thick,every node/.style={sloped,allow upside down},draw=\edgecolor,opacity=0.7]
+
+% Вход: 3x7x7
+\pic[shift={(0,0,0)}] at (0,0,0)
+    {Box={name=inp, caption=Input, xlabel={{3,}}, ylabel=7, zlabel=7,
+          fill=\InputColor, height=28, width=1, depth=28}};
+
+% Экстрактор признаков одним кубом: 3x7x7 -> 1024
+\pic[shift={(2,0,0)}] at (inp-east)
+    {Box={name=fe, caption={Feature extraction}, xlabel={{,}},
+          fill=\ExtractorColor, height=22, width=22, depth=22}};
+\node[above=4pt, align=center] at ($(fe-farnorthwest)!0.5!(fe-farnortheast)$)
+    {in: $3{\times}7{\times}7$\\ out: $1024$};
+
+% Общие слои: Linear + ReLU 256 и Linear + ReLU 448
+\pic[shift={(3,0,0)}] at (fe-east)
+    {RightBandedBox={name=fc1, caption={\oneline{Linear + ReLU}}, xlabel={{,}}, zlabel=256,
+          fill=\FcColor, bandfill=\FcReluColor, height=1, width=1.5, depth=34}};
+\pic[shift={(3,0,0)}] at (fc1-east)
+    {RightBandedBox={name=fc2, caption={\oneline{Linear + ReLU}}, xlabel={{,}}, zlabel=448,
+          fill=\FcColor, bandfill=\FcReluColor, height=1, width=1.5, depth=42}};
+
+% Ветка policy: остаточный слой Linear + ReLU 448
+\pic[shift={(3,5,0)}] at (fc2-east)
+    {RightBandedBox={name=ph, caption={\oneline{Linear + ReLU}}, xlabel={{,}}, zlabel=448,
+          fill=\FcColor, bandfill=\FcReluColor, height=1, width=1.5, depth=42}};
+\pic[shift={(2,0,0)}] at (ph-east)
+    {Ball={name=sp, fill=\SumColor, opacity=0.6, radius=2.5, logo=$+$}};
+\pic[shift={(1.5,0,0)}] at (sp-east)
+    {Box={name=pi, caption={\oneline{$\pi$ (logits)}}, xlabel={{,}}, zlabel=7,
+          fill=\HeadColor, height=1, width=1.5, depth=12}};
+
+% Ветка value: остаточный слой Linear + ReLU 448
+\pic[shift={(3,-5,0)}] at (fc2-east)
+    {RightBandedBox={name=vh, caption={\oneline{Linear + ReLU}}, xlabel={{,}}, zlabel=448,
+          fill=\FcColor, bandfill=\FcReluColor, height=1, width=1.5, depth=42}};
+\pic[shift={(2,0,0)}] at (vh-east)
+    {Ball={name=sv, fill=\SumColor, opacity=0.6, radius=2.5, logo=$+$}};
+\pic[shift={(1.5,0,0)}] at (sv-east)
+    {Box={name=vext, caption={$V_{ext}$}, xlabel={{,}}, zlabel=1,
+          fill=\HeadColor, height=1, width=1.5, depth=8}};
+
+% Связи
+\draw [connection] (inp-east) -- node {\midarrow} (fe-west);
+\draw [connection] (fe-east)  -- node {\midarrow} (fc1-west);
+\draw [connection] (fc1-east) -- node {\midarrow} (fc2-west);
+
+\coordinate (split) at ($(fc2-east)+(2,0,0)$);
+\draw [connection] (fc2-east) -- (split);
+\draw [connection] (split) |- node[pos=0.75] {\midarrow} (ph-west);
+\draw [connection] (split) |- node[pos=0.75] {\midarrow} (vh-west);
+
+\draw [connection] (ph-east) -- node {\midarrow} (sp-west);
+\draw [connection] (sp-east) -- node {\midarrow} (pi-west);
+\draw [connection] (vh-east) -- node {\midarrow} (sv-west);
+\draw [connection] (sv-east) -- node {\midarrow} (vext-west);
+
+% Остаточные связи: вход ветки прибавляется к выходу её слоя
+\draw [connection] ($(split |- ph-west)+(0.6,0)$) -- ++(0,2.5) -| node[pos=0.75] {\midarrow} (sp-north);
+\draw [connection] ($(split |- vh-west)+(0.6,0)$) -- ++(0,2.2) -| node[pos=0.75] {\midarrow} (sv-north);
+
+\end{tikzpicture}
+\end{document}
