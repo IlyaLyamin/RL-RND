@@ -1,0 +1,22 @@
+# Запуск на сервере из папки Ilya_Lyamin/web: docker compose up -d --build
+# Сайт будет на порту 80: http://<адрес сервера>
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    ports:
+      - "80:5000"
+    volumes:
+      # models.json можно править на сервере без пересборки
+      - ./models.json:/app/Ilya_Lyamin/web/models.json:ro
+      # Запуски сайта хранятся на сервере, а не в контейнере
+      - ./runs:/app/Ilya_Lyamin/web/runs
+      # Веса моделей из models.json
+      - ../article_RND/runs:/app/Ilya_Lyamin/article_RND/runs:ro
+      - ../upgrade_rnd/runs:/app/Ilya_Lyamin/upgrade_rnd/runs:ro
+      # Модели и minigrid_runner.py Кирилла для инференса: папка Kirill_Rudnitskiy рядом с Ilya_Lyamin
+      - ../../Kirill_Rudnitskiy:/app/Kirill_Rudnitskiy:ro
+      # Фото карт, недостающие дорисовываются
+      - ../images:/app/Ilya_Lyamin/images
+    restart: unless-stopped

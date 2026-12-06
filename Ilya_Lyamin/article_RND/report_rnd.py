@@ -17,8 +17,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ALGORITHMS = ("PPO", "PPO_RND")
-TITLES = {"PPO": "PPO", "PPO_RND": "PPO+RND"}
-COLORS = {"PPO": "#1f77b4", "PPO_RND": "#d62728"}
+TITLES = {"PPO": "PPO", "PPO_RND": "PPO+RND", "PPO_RND_ACTION": "PPO+RND(s, a)", "PPO_RND_COUNT": "PPO+RND+счётчик"}
+COLORS = {"PPO": "#1f77b4", "PPO_RND": "#d62728", "PPO_RND_ACTION": "#2ca02c", "PPO_RND_COUNT": "#9467bd"}
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Segoe UI", "Arial", "DejaVu Sans"]
@@ -76,27 +76,28 @@ def chart(ver_dir, name, series, xlabel, ylabel, caption):
     return [f"![{caption}](images/{name}.png)", "", caption, ""]
 
 
-def map_charts(ver_dir, map_name, average_episodes):
-    """Все графики одной карты"""
+def map_charts(ver_dir, map_name, average_episodes, algorithms=ALGORITHMS):
+    """Все графики одной карты для алгоритмов algorithms"""
     def log(algorithm, filename):
         return read_xy(ver_dir / algorithm / map_name / filename)
 
     lines = []
-    rewards = {a: block_average(*log(a, "reward_timesteps.txt"), average_episodes) for a in ALGORITHMS}
+    rnd_algorithms = [a for a in algorithms if a != "PPO"]
+    rewards = {a: block_average(*log(a, "reward_timesteps.txt"), average_episodes) for a in algorithms}
     lines += chart(
         ver_dir, f"{map_name}_reward", rewards, "шаг среды", "награда",
         f"Награда от шага среды: каждая точка - среднее по {average_episodes} эпизодам подряд. "
         "Шаги случайного агента RND не считаются.",
     )
-    steps = {a: log(a, "steps_per_ep.txt") for a in ALGORITHMS}
+    steps = {a: log(a, "steps_per_ep.txt") for a in algorithms}
     lines += chart(ver_dir, f"{map_name}_steps", steps, "эпизод", "действий за эпизод", "Длина эпизода в действиях.")
     lines += chart(
-        ver_dir, f"{map_name}_intrinsic_raw", {"PPO_RND": log("PPO_RND", "intrinsic_raw.txt")},
-        "шаг среды", "r_int", "Внутренняя награда PPO+RND до нормализации, среднее за rollout.",
+        ver_dir, f"{map_name}_intrinsic_raw", {a: log(a, "intrinsic_raw.txt") for a in rnd_algorithms},
+        "шаг среды", "r_int", "Внутренняя награда до нормализации, среднее за rollout.",
     )
     lines += chart(
-        ver_dir, f"{map_name}_intrinsic_norm", {"PPO_RND": log("PPO_RND", "intrinsic_norm.txt")},
-        "шаг среды", "r_int / std", "Внутренняя награда PPO+RND после нормализации, среднее за rollout.",
+        ver_dir, f"{map_name}_intrinsic_norm", {a: log(a, "intrinsic_norm.txt") for a in rnd_algorithms},
+        "шаг среды", "r_int / std", "Внутренняя награда после нормализации, среднее за rollout.",
     )
     return lines
 
@@ -117,12 +118,12 @@ def save_heatmap(path, heatmap, walls):
     plt.imsave(path, pixels)
 
 
-def map_heatmaps(ver_dir, map_name):
-    """Heatmap посещений обоих алгоритмов: HTML-таблица по 4 картинки в ряд"""
+def map_heatmaps(ver_dir, map_name, algorithms=ALGORITHMS):
+    """Heatmap посещений алгоритмов algorithms: HTML-таблица по 4 картинки в ряд"""
     lines = ["#### Heatmap посещений", "",
              "Доля шагов отрезка, которую агенты провели в клетке: жёлтый - чаще, тёмно-синий - реже, "
              "серый - стены. Шкала у каждой картинки своя.", ""]
-    for a in ALGORITHMS:
+    for a in algorithms:
         path = ver_dir / a / map_name / "heatmaps.npz"
         if not path.exists():
             continue

@@ -1,0 +1,9 @@
+# В образ идёт только код, остальное подключается папками в web/docker-compose.yml
+**/runs
+**/__pycache__
+**/*.pyc
+time_measurements
+architectures
+images
+*.ipynb
+*.md

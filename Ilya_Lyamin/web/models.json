@@ -1,0 +1,332 @@
+{
+  "fine_tuning": {
+    "fixed_params": {
+      "max_episode_steps": 768,
+      "total_timesteps": 1000000,
+      "no_improve_episodes": 0,
+      "n_success": 7,
+      "success_window": 10,
+      "reward_delta": 0.02,
+      "n_heatmaps": 4,
+      "high_reward_bound": 0.9,
+      "n_high_reward": 20
+    },
+    "map_seeds": "fixed",
+    "show_every": 20,
+    "time_limit_minutes": 10
+  },
+  "maps": {
+    "MiniGrid-DoorKey-6x6-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO/MiniGrid-DoorKey-6x6-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND/MiniGrid-DoorKey-6x6-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND(s, a)",
+        "algorithm": "PPO_RND_ACTION",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND_ACTION/MiniGrid-DoorKey-6x6-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-Empty-16x16-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-Empty-16x16-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-Empty-16x16-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-FourRooms-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-FourRooms-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-FourRooms-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND(s, a)",
+        "algorithm": "PPO_RND_ACTION",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND_ACTION/MiniGrid-FourRooms-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-KeyCorridorS3R3-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO/MiniGrid-KeyCorridorS3R3-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND/MiniGrid-KeyCorridorS3R3-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND(s, a)",
+        "algorithm": "PPO_RND_ACTION",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND_ACTION/MiniGrid-KeyCorridorS3R3-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-LavaCrossingS9N3-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-LavaCrossingS9N3-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-LavaCrossingS9N3-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-LavaGapS7-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-LavaGapS7-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-LavaGapS7-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-MultiRoom-N4-S5-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO/MiniGrid-MultiRoom-N4-S5-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND/MiniGrid-MultiRoom-N4-S5-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND(s, a)",
+        "algorithm": "PPO_RND_ACTION",
+        "weights": "Ilya_Lyamin/upgrade_rnd/runs/ver0/seed2/PPO_RND_ACTION/MiniGrid-MultiRoom-N4-S5-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-MultiRoom-N6-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-MultiRoom-N6-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-MultiRoom-N6-v0/best_model.pt"
+      }
+    ],
+    "MiniGrid-SimpleCrossingS9N3-v0": [
+      {
+        "name": "PPO",
+        "algorithm": "PPO",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO/MiniGrid-SimpleCrossingS9N3-v0/best_model.pt"
+      },
+      {
+        "name": "PPO+RND",
+        "algorithm": "PPO_RND",
+        "weights": "Ilya_Lyamin/article_RND/runs/ver0/PPO_RND/MiniGrid-SimpleCrossingS9N3-v0/best_model.pt"
+      }
+    ]
+  },
+  "inference": {
+    "MiniGrid-LavaGapS7-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/LavaGapS7/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-SimpleCrossingS11N5-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS11N5/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-DoorKey-8x8-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-8x8/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-Empty-Random-6x6-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/Empty-Random-6x6/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-MultiRoom-N2-S4-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/MultiRoom-N2-S4/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-SimpleCrossingS9N3-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/SimpleCrossingS9N3/Asymmetric_RND_top2.pth"
+      }
+    ],
+    "MiniGrid-DoorKey-6x6-v0": [
+      {
+        "name": "PPO, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/PPO_top1.pth"
+      },
+      {
+        "name": "PPO, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/PPO_top2.pth"
+      },
+      {
+        "name": "Classic RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/Classic_RND_top1.pth"
+      },
+      {
+        "name": "Classic RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/Classic_RND_top2.pth"
+      },
+      {
+        "name": "Asymmetric RND, лучшая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/Asymmetric_RND_top1.pth"
+      },
+      {
+        "name": "Asymmetric RND, вторая",
+        "weights": "Kirill_Rudnitskiy/results/models/DoorKey-6x6/Asymmetric_RND_top2.pth"
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Агенты MiniGrid</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header><h1>Агенты MiniGrid: инференс и дообучение</h1></header>
+  <main>
+    <!-- 1. Карты -->
+    <section id="maps-view">
+      <p class="hint">Выберите карту</p>
+      <div id="maps" class="grid"></div>
+    </section>
+
+    <!-- 2. Режим -->
+    <section id="mode-view" hidden>
+      <button class="back" data-back="maps-view">← К картам</button>
+      <h2 class="map-title"></h2>
+      <div class="buttons">
+        <button id="inference-button">Инференс</button>
+        <button id="fine-tune-button">Дообучение</button>
+      </div>
+      <p id="mode-note" class="note" hidden>Для этой карты нет моделей в одном из режимов, его кнопка неактивна</p>
+    </section>
+
+    <!-- 3. Модель -->
+    <section id="models-view" hidden>
+      <button class="back" data-back="mode-view">← К выбору режима</button>
+      <h2 class="map-title"></h2>
+      <p class="hint" id="models-hint"></p>
+      <div id="models" class="list"></div>
+    </section>
+
+    <!-- 4. Сид -->
+    <section id="seed-view" hidden>
+      <button class="back" data-back="models-view">← К моделям</button>
+      <h2 class="map-title"></h2>
+      <p class="hint" id="model-title"></p>
+      <label>Сид карты <input id="seed" type="number" min="0" step="1" value="0"></label>
+      <img id="seed-preview" class="map-picture" alt="карта с выбранным сидом">
+      <div class="buttons"><button id="start-button"></button></div>
+      <p id="start-error" class="error" hidden></p>
+    </section>
+
+    <!-- 5. Дообучение и отчёт -->
+    <section id="run-view" hidden>
+      <h2 id="run-title"></h2>
+      <p id="run-state"></p>
+      <p id="run-caption"></p>
+      <p id="run-message" class="message" hidden></p>
+      <img id="run-pass" class="map-picture" alt="проход агента" hidden>
+      <div class="buttons">
+        <button id="stop-button">Завершить досрочно</button>
+        <button id="new-button" hidden>Выбрать другую карту</button>
+      </div>
+      <article id="report" hidden></article>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

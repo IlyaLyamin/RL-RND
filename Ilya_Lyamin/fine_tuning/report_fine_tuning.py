@@ -34,7 +34,7 @@ def build_report(ver_dir: Path, average_episodes: int) -> Path:
     mean_reward = f"{sum(last) / len(last):.3f}" if last else "—"
     result = "найден оптимальный путь" if summary["found_path"] else "порог награды не достигнут"
     if not summary["finished"]:
-        result = f"обучение прервано закрытием окна, {result}"
+        result = f"обучение прервано досрочно, {result}"
 
     lines += [
         f"Карта {map_name}, зерно {summary['seed']}, карты: {summary['map_seeds']}, алгоритм {summary['algorithm']}.",
@@ -51,8 +51,9 @@ def build_report(ver_dir: Path, average_episodes: int) -> Path:
     ]
     if (ver_dir / "images" / "map.png").exists():
         lines += ["![карта](images/map.png)", ""]
-    lines += map_charts(ver_dir, map_name, average_episodes)
-    lines += map_heatmaps(ver_dir, map_name)
+    algorithms = (summary["algorithm"],)
+    lines += map_charts(ver_dir, map_name, average_episodes, algorithms)
+    lines += map_heatmaps(ver_dir, map_name, algorithms)
 
     lines += ["## summary.json", "", "```json", json.dumps(summary, ensure_ascii=False, indent=2), "```", ""]
     (ver_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
