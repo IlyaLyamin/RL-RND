@@ -44,7 +44,7 @@ ALGORITHM = "PPO_RND_ACTION"   # PPO, PPO_RND, PPO_RND_ACTION
 MAP_NAME = "MiniGrid-KeyCorridorS3R3-v0"
 
 # C:\Users\1111\dev\vk\NN\project\RL-RND\Ilya_Lyamin\upgrade_rnd\runs\ver2\seed42\PPO_RND_ACTION\MiniGrid-DoorKey-6x6-v0\best_model.pt
-WEIGHTS_PATH = ROOT.parent / "upgrade_rnd" / "runs" / "ver0" / "seed2" / ALGORITHM / MAP_NAME / "best_model.pt"
+WEIGHTS_PATH = ROOT.parent / "upgrade_rnd" / "runs" / "ver3" / "seed52" / ALGORITHM / MAP_NAME / "best_model.pt"
 SEED = 15
 MAP_SEEDS = "fixed"
 FIXED_PARAMS = {

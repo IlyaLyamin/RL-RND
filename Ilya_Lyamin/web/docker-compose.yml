@@ -20,3 +20,9 @@ services:
       # Фото карт, недостающие дорисовываются
       - ../images:/app/Ilya_Lyamin/images
     restart: unless-stopped
+
+# Сеть reg.ru не пропускает пакеты по 1500 байт: без меньшего MTU картинки с сервера не доходят
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: 1200
