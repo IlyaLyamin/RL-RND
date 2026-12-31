@@ -8,7 +8,7 @@
 
 ## Звездный состав
 
-- Илья Лямин
+- [Илья Лямин](https://github.com/IlyaLyamin/RL-RND/blob/main/Ilya_Lyamin/README.md)
 - Акимов Владислав
 - Рудницкий Кирилл
 - Газиев Артемий
