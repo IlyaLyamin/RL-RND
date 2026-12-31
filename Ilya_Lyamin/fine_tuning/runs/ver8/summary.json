@@ -1,0 +1,25 @@
+{
+  "weights_path": "Ilya_Lyamin/upgrade_rnd/runs/ver3/seed52/PPO_RND_ACTION/MiniGrid-KeyCorridorS3R3-v0/best_model.pt",
+  "map": "MiniGrid-KeyCorridorS3R3-v0",
+  "seed": 15,
+  "algorithm": "PPO_RND_ACTION",
+  "map_seeds": "fixed",
+  "fixed_params": {
+    "max_episode_steps": 768,
+    "total_timesteps": 1000000,
+    "no_improve_episodes": 0,
+    "n_success": 7,
+    "success_window": 10,
+    "reward_delta": 0.02,
+    "n_heatmaps": 8,
+    "high_reward_bound": 0.9,
+    "n_high_reward": 1
+  },
+  "show_every": 10,
+  "seconds": 202.26296970015392,
+  "goals": 8,
+  "counted": 10,
+  "episodes": 207,
+  "found_path": true,
+  "finished": true
+}

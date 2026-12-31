@@ -87,6 +87,11 @@ class Environment:
 
         self._episode_rewards = np.zeros(self.n_envs, dtype=np.float32)
         self._episode_lengths = np.zeros(self.n_envs, dtype=np.int64)
+        # Зерно карты и действия текущего эпизода каждой копии: по ним эпизод можно переиграть
+        self._episode_seeds = [self.seed] * self.n_envs
+        self._episode_actions: list[list[int]] = [[] for _ in range(self.n_envs)]
+        # (зерно карты, действия) эпизодов, закончившихся на последнем step, в том же порядке, что finished
+        self.finished_replays: list[tuple[int, list[int]]] = []
 
     def _map_seed(self) -> int:
         """Зерно карты для очередного reset: seed или следующее зерно из генератора"""
@@ -99,7 +104,9 @@ class Environment:
 
         :return: наблюдения формы (n_envs, H, W, C)
         """
-        obs = [env.reset(seed=self._map_seed())[0] for env in self._envs]
+        self._episode_seeds = [self._map_seed() for _ in self._envs]
+        obs = [env.reset(seed=seed)[0] for env, seed in zip(self._envs, self._episode_seeds)]
+        self._episode_actions = [[] for _ in self._envs]
         self._episode_rewards[:] = 0
         self._episode_lengths[:] = 0
         return np.stack(obs)
@@ -126,7 +133,7 @@ class Environment:
         :param actions: по одному действию на каждую копию, форма (n_envs,)
         :return: наблюдения (n_envs, H, W, C), внешние награды (n_envs,),
             флаги конца эпизода (n_envs,) и список (награда, длина)
-            для эпизодов, закончившихся на этом шаге
+            для эпизодов, закончившихся на этом шаге; их (зерно карты, действия) - в finished_replays
         """
         actions = _require_actions(actions, self.n_envs, self.n_actions)
 
@@ -134,6 +141,7 @@ class Environment:
         rewards = np.zeros(self.n_envs, dtype=np.float32)
         dones = np.zeros(self.n_envs, dtype=bool)
         finished: list[tuple[float, int]] = []
+        self.finished_replays = []
 
         for i, env in enumerate(self._envs):
             obs, reward, terminated, truncated, _ = env.step(int(actions[i]))
@@ -141,13 +149,17 @@ class Environment:
             dones[i] = terminated or truncated
             self._episode_rewards[i] += reward
             self._episode_lengths[i] += 1
+            self._episode_actions[i].append(int(actions[i]))
 
             if dones[i]:
                 finished.append((float(self._episode_rewards[i]), int(self._episode_lengths[i])))
+                self.finished_replays.append((self._episode_seeds[i], self._episode_actions[i]))
                 self._episode_rewards[i] = 0
                 self._episode_lengths[i] = 0
+                self._episode_actions[i] = []
                 # При random_maps=False тот же сид, чтобы новый эпизод шёл на той же карте
-                obs, _ = env.reset(seed=self._map_seed())
+                self._episode_seeds[i] = self._map_seed()
+                obs, _ = env.reset(seed=self._episode_seeds[i])
             all_obs.append(obs)
 
         return np.stack(all_obs), rewards, dones, finished

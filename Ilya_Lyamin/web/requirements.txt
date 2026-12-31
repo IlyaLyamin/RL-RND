@@ -1,0 +1,10 @@
+flask
+markdown
+numpy
+torch
+gymnasium
+minigrid
+matplotlib
+pillow
+imageio
+pygame

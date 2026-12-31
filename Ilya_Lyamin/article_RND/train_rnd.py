@@ -256,16 +256,17 @@ def collect_rollout(
     obs: np.ndarray,
     timestep: int,
     counter: EpisodicCounter | None = None,
-) -> tuple[np.ndarray, list[tuple[float, int, int]]]:
+) -> tuple[np.ndarray, list[tuple[float, int, int, tuple[int, list[int]]]]]:
     """Играет текущей политикой N_STEPS шагов во всех копиях и заполняет memory
 
     :param obs: наблюдения, с которых начинается rollout
     :param timestep: сколько шагов среды сделано до этого rollout суммарно по всем копиям
     :param counter: эпизодический счётчик у PPO_RND_COUNT, иначе None
-    :return: наблюдения после последнего шага и список (награда, длина, timestep конца) законченных эпизодов
+    :return: наблюдения после последнего шага и список (награда, длина, timestep конца,
+        (зерно карты, действия)) законченных эпизодов
     """
     memory.clear()
-    finished: list[tuple[float, int, int]] = []
+    finished: list[tuple[float, int, int, tuple[int, list[int]]]] = []
     with torch.no_grad():
         while not memory.is_full():
             # Клетки агентов в состоянии obs - для heatmap
@@ -279,7 +280,10 @@ def collect_rollout(
             memory.add(obs, action, log_prob, value_int, value_ext, reward_ext, done, next_obs)
             # После этого шага всего сделано timestep + memory.step * n_envs шагов среды
             step_end = timestep + memory.step * memory.n_envs
-            finished.extend((reward, steps, step_end) for reward, steps in episodes)
+            finished.extend(
+                (reward, steps, step_end, replay)
+                for (reward, steps), replay in zip(episodes, env.finished_replays)
+            )
             obs = next_obs
 
         # V после последнего шага нужны для бутстрапа в GAE
@@ -572,7 +576,7 @@ def train(
     changable_params: dict[str, str],
     seed: int,
     weights_path: str | None = None,
-    on_episode: Callable[[ActorCritic, float], None] | None = None,
+    on_episode: Callable[[ActorCritic, float, tuple[int, list[int]]], None] | None = None,
 ) -> tuple[float, int, int]:
     """Обучает PPO или PPO + RND на одной карте и пишет логи в ``run_dir/map_name``
 
@@ -586,7 +590,8 @@ def train(
         (одна карта с зерном seed) или ``random`` (новая карта каждый эпизод); обучение всегда на CPU
     :param seed: общий сид для всех карт
     :param weights_path: путь до best_model.pt для дообучения; None - обучение с нуля
-    :param on_episode: вызывается после каждого законченного эпизода с текущей сетью и наградой эпизода
+    :param on_episode: вызывается после каждого законченного эпизода с текущей сетью, наградой эпизода
+        и (зерно карты, действия) эпизода, по которым его можно переиграть
     :return: время до остановки в секундах и число целей среди последних эпизодов окна
     """
     map_name = _require_map_name(map_name)
@@ -658,9 +663,9 @@ def train(
 
             # Логи эпизодов и ранняя остановка
             stop = False
-            for reward, steps, step_end in episodes:
+            for reward, steps, step_end, replay in episodes:
                 if on_episode is not None:
-                    on_episode(net, reward)
+                    on_episode(net, reward, replay)
                 if not stats.add(reward, steps, step_end, net, predictor):
                     stop = True
                     break
@@ -706,7 +711,7 @@ def train(
             )
 
             if update_index % LOG_EVERY_UPDATES == 0:
-                mean_reward = np.mean([r for r, _, _ in episodes]) if episodes else float("nan")
+                mean_reward = np.mean([episode[0] for episode in episodes]) if episodes else float("nan")
                 r_int = rewards_int.mean().item() if use_rnd else float("nan")
                 logger.info(
                     "Обновление %s/%s, шагов %s, эпизодов %s, средняя награда %.3f, "
